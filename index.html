@@ -302,6 +302,34 @@ input[type=range]{width:100%;accent-color:var(--g9)}
 .mem:last-child{border-bottom:0}
 .mem .dot{width:8px;height:8px;border-radius:99px;background:var(--g5);margin-top:7px}
 .mem small{display:block;color:var(--muted);font-size:12px}
+
+/* manual add + my meals */
+.addbox{display:flex;gap:8px;margin-top:14px;align-items:center}
+.sugwrap{position:relative;flex:1}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(19,38,29,.12);z-index:30;display:none;max-height:260px;overflow:auto}
+.sugg.open{display:block}
+.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;text-align:left;font-size:14px}
+.sugg button:hover,.sugg button.hl{background:var(--g1)}
+.sugg button span{color:var(--muted);font-size:12px}
+.ing{display:grid;grid-template-columns:1fr 92px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.ing input{height:36px;padding:0 10px;text-align:right}
+.ing .u{font-size:12px;color:var(--muted);margin-left:-4px}
+.ing button{width:28px;height:28px;border-radius:99px;border:1px solid var(--line);font-weight:600}
+.mm-est{font-size:13px;color:var(--g7);font-weight:600;margin-top:10px}
+.mmc{padding:14px 0;border-bottom:1px solid var(--line2)}
+.mmc:last-child{border-bottom:0}
+.mmc .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mmc .t b{font:500 18px var(--serif)}
+.mmc .dchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.mmc .dchips button{min-width:44px;height:30px;border-radius:99px;border:1.5px solid var(--line);font-size:12px;font-weight:600;background:var(--card)}
+.mmc .dchips button.on{background:var(--g9);border-color:var(--g9);color:#fff}
+.mmc .acts{display:flex;gap:12px;margin-top:10px;align-items:center}
+.star{white-space:nowrap;flex:none;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted)}
+.star.on{background:var(--dealbg);border-color:var(--dealbg);color:var(--deal)}
+.quickmeals{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 16px}
+.chip{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--g5)}
+.quickmeals .lab{font-size:13px;color:var(--muted);margin-right:4px}
 </style>
 </head>
 <body>
@@ -317,6 +345,7 @@ input[type=range]{width:100%;accent-color:var(--g9)}
   <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 9h16l-1.5 10a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7L4 9Zm4 0 3-5m5 5-3-5M9 13v4m6-4v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-week" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11ZM4 9.5h16M8.5 2.5V5m7-2.5V5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-fridge" viewBox="0 0 24 24"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 19.5v-15ZM6 10h12M9 5.5v2m0 5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 19V9m5.3 10V5m5.4 14v-7M20 19v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-me" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8.5c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
 </svg>
@@ -421,7 +450,7 @@ input[type=range]{width:100%;accent-color:var(--g9)}
     <nav class="snav" id="snav">
       <button data-sub="home" class="on"><svg><use href="#i-basket"/></svg>This week<span class="pill" id="navCount">0</span></button>
       <button data-sub="week"><svg><use href="#i-week"/></svg>My week</button>
-      <button data-sub="pantry"><svg><use href="#i-fridge"/></svg>What I have<span class="pv">Preview</span></button>
+      <button data-sub="meals"><svg><use href="#i-heart"/></svg>My meals</button>
       <button data-sub="review"><svg><use href="#i-review"/></svg>Weekly review<span class="pv">Preview</span></button>
       <button data-sub="profile"><svg><use href="#i-me"/></svg>Goals &amp; memory</button>
     </nav>
@@ -452,6 +481,7 @@ input[type=range]{width:100%;accent-color:var(--g9)}
   </div>
 
   <div class="stats" id="stats"></div>
+  <div class="quickmeals" id="quickMeals"></div>
   <div class="week" id="week"></div>
 
   <div class="grid2">
@@ -459,6 +489,10 @@ input[type=range]{width:100%;accent-color:var(--g9)}
       <div class="row between"><h2>Your basket</h2><span class="muted small tnum" id="bCount"></span></div>
       <p class="muted small" style="margin-top:2px">Tap a product name to find it in the real BILLA online shop. Use − / + to adjust.</p>
       <div id="basket"></div>
+      <div class="addbox">
+        <div class="sugwrap"><input type="text" id="addItem" placeholder="Add an item, e.g. olive oil, quark or anything else" autocomplete="off"><div class="sugg" id="addSugg"></div></div>
+        <button class="btn btn-soft btn-sm" id="addItemBtn">Add</button>
+      </div>
       <div class="billa-row">
         <button class="btn btn-soft btn-sm" id="copyList">Copy shopping list</button>
         <a class="btn btn-soft btn-sm" href="https://shop.billa.at/service/click-collect" target="_blank" rel="noopener" id="billaOpen">Open BILLA Click &amp; Collect</a>
@@ -487,41 +521,28 @@ input[type=range]{width:100%;accent-color:var(--g9)}
      <div class="wgrid" id="weekFull"></div>
    </div>
 
-   <div class="subv" id="sub-pantry">
-     <div class="eyebrow">What you already have · preview</div>
-     <h1>Snap your fridge. Skip the double buys.</h1>
-     <p class="lead">One quick photo of your fridge or pantry. JUST ENOUGH recognises what's there and only buys what's missing. In this prototype the photo and recognition are simulated.</p>
-     <div class="pgrid">
-       <div>
-         <div class="photo" id="photo">
-           <svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice">
-             <rect width="400" height="330" fill="#E7E3D6"/><rect x="20" y="16" width="360" height="300" rx="16" fill="#F7F5EE" stroke="#D9D3C2" stroke-width="2"/>
-             <rect x="34" y="112" width="332" height="5" rx="2" fill="#DCD6C6"/><rect x="34" y="214" width="332" height="5" rx="2" fill="#DCD6C6"/>
-             <rect x="52" y="52" width="92" height="58" rx="10" fill="#F2E4B4"/><g fill="#FFF9E8"><ellipse cx="68" cy="70" rx="9" ry="11"/><ellipse cx="88" cy="70" rx="9" ry="11"/><ellipse cx="108" cy="70" rx="9" ry="11"/><ellipse cx="128" cy="70" rx="9" ry="11"/><ellipse cx="78" cy="94" rx="9" ry="11"/><ellipse cx="98" cy="94" rx="9" ry="11"/></g>
-             <rect x="170" y="44" width="54" height="66" rx="8" fill="#FBFBF8" stroke="#D5D0C2"/><rect x="170" y="60" width="54" height="20" fill="#2D5E47"/>
-             <rect x="246" y="36" width="34" height="74" rx="6" fill="#B7442E"/><rect x="250" y="30" width="26" height="10" rx="3" fill="#8E3423"/>
-             <rect x="50" y="146" width="110" height="64" rx="8" fill="#F0E7D2" stroke="#DCCFB1"/><text x="105" y="183" font-family="Inter" font-size="12" font-weight="600" fill="#8A6A2A" text-anchor="middle">RICE</text>
-             <rect x="180" y="140" width="92" height="70" rx="8" fill="#E9C46A"/><text x="226" y="180" font-family="Inter" font-size="12" font-weight="600" fill="#6B4E10" text-anchor="middle">PASTA</text>
-             <rect x="44" y="232" width="312" height="70" rx="12" fill="#EEF1E8" stroke="#D7DECF"/>
-             <circle cx="96" cy="266" r="22" fill="#6E9E5A"/><circle cx="84" cy="258" r="11" fill="#7FAF69"/><circle cx="108" cy="257" r="12" fill="#7FAF69"/>
-             <path d="M170 262c20-18 60-20 80 0" stroke="#E2B33C" stroke-width="14" fill="none" stroke-linecap="round"/>
-           </svg>
-           <div class="scanline"></div>
-           <div class="det" style="left:12%;top:14%;width:25%;height:20%"><span>Eggs · ~6</span></div>
-           <div class="det" style="left:41.5%;top:12%;width:14.5%;height:23%"><span>Greek yogurt</span></div>
-           <div class="det" style="left:60.5%;top:9%;width:9.5%;height:25%"><span>Passata</span></div>
-           <div class="det" style="left:11.5%;top:43%;width:29%;height:21%"><span>Rice · ½ pack</span></div>
-           <div class="det" style="left:44%;top:41%;width:24.5%;height:23%"><span>Pasta</span></div>
-           <div class="det" style="left:15%;top:72%;width:19%;height:20%"><span>Broccoli</span></div>
-           <div class="det" style="left:41%;top:72%;width:23%;height:14%"><span>Bananas</span></div>
-         </div>
-         <div class="row wrap" style="margin-top:14px"><button class="btn btn-primary" id="scanBtn">Scan my fridge</button><span class="muted small" id="scanHint">Demo photo · in the app this opens your camera</span></div>
-       </div>
+   <div class="subv" id="sub-meals">
+     <div class="eyebrow">My meals</div>
+     <h1>Your own meals, one tap away.</h1>
+     <p class="lead">Create a meal once, for example "Beef &amp; rice", and add it to any day. Mark it as a weekly favourite and it is planned automatically every week.</p>
+     <div class="grid2" style="margin-top:22px">
        <div class="card">
-         <div class="row between"><h2>Recognised items</h2><span class="muted small" id="foundCount">0 items</span></div>
-         <p class="muted small" style="margin:4px 0 10px">Switch off anything that's wrong or nearly empty.</p>
-         <div id="found"><div class="empty">Scan your fridge to see what we can skip this week.</div></div>
-         <button class="btn btn-soft" id="applyPantry" style="width:100%;margin-top:16px;display:none">Use these and update my basket</button>
+         <h2 style="margin-bottom:12px">Create a meal</h2>
+         <label class="small muted">Name</label>
+         <input type="text" id="mmName" placeholder="e.g. Beef &amp; rice" maxlength="50" style="margin:6px 0 14px">
+         <label class="small muted">Ingredients per person</label>
+         <div class="sugwrap" style="margin-top:6px"><input type="text" id="mmSearch" placeholder="Search ingredients, e.g. beef, rice, frozen veg" autocomplete="off"><div class="sugg" id="mmSugg"></div></div>
+         <div id="mmIngr" style="margin-top:10px"></div>
+         <div class="mm-est" id="mmEst"></div>
+         <label class="small muted" style="display:block;margin-top:14px">Add to this week on</label>
+         <div class="opts" id="mmDays" style="margin-top:6px"></div>
+         <div class="consent" id="mmEvery" style="margin:14px 0 0"><span class="check"></span><span><b>Weekly favourite:</b> plan this meal automatically on these days every week.</span></div>
+         <div class="err" id="mmErr">Give your meal a name and at least one ingredient.</div>
+         <button class="btn btn-primary" id="mmSave" style="width:100%;margin-top:14px">Save meal</button>
+       </div>
+       <div class="stack">
+         <div class="card"><div class="row between"><h2>Your meals</h2><span class="muted small" id="mmCount"></span></div><p class="muted small" style="margin:2px 0 6px">Tap a day to add or remove the meal for this week.</p><div id="mmList"></div></div>
+         <div class="card" id="mmFromAi" style="display:none"><h3>From the assistant this week</h3><div id="mmAiList" style="margin-top:6px"></div></div>
        </div>
      </div>
    </div>
@@ -755,8 +776,34 @@ const CATALOG={
   breadS:{name:'Sourdough bread, half loaf',size:'250 g',price:1.49,cat:'Bakery',q:'Sauerteigbrot'},
   broccoliF:{name:'Frozen broccoli',size:'450 g',price:1.99,cat:'Frozen',q:'Brokkoli tiefgekühlt'},
   frozenveg:{name:'Frozen veg mix',size:'750 g',price:2.19,deal:1.59,cat:'Frozen',q:'Tiefkühl Gemüse'},
+  beef:{name:'Lean beef mince',size:'500 g',price:5.99,deal:4.99,cat:'Protein',q:'Rinderfaschiertes'},
+  steak:{name:'Beef steak',size:'300 g',price:8.99,cat:'Protein',q:'Rindersteak'},
+  pork:{name:'Pork fillet',size:'400 g',price:6.49,cat:'Protein',q:'Schweinefilet'},
+  turkeymince:{name:'Turkey mince',size:'400 g',price:4.99,cat:'Protein',q:'Putenfaschiertes'},
+  ham:{name:'Cooked ham',size:'150 g',price:2.29,cat:'Protein',q:'Beinschinken'},
+  tuna:{name:'Tuna in water',size:'185 g can',price:1.79,cat:'Protein',q:'Thunfisch'},
+  quark:{name:'Low-fat quark',size:'250 g',price:0.99,cat:'Dairy',q:'Magertopfen'},
+  cottage:{name:'Cottage cheese',size:'200 g',price:1.39,cat:'Dairy',q:'Hüttenkäse'},
+  mozzarella:{name:'Mozzarella',size:'125 g',price:1.29,cat:'Dairy',q:'Mozzarella'},
+  cheese:{name:'Gouda slices',size:'150 g',price:2.19,cat:'Dairy',q:'Gouda'},
+  sweetpot:{name:'Sweet potatoes',size:'1 kg',price:2.99,cat:'Produce',q:'Süßkartoffel'},
+  avocado:{name:'Avocado',size:'1 pc',price:1.29,cat:'Produce',q:'Avocado'},
+  onions:{name:'Onions',size:'1 kg',price:1.29,cat:'Produce',q:'Zwiebel'},
+  garlic:{name:'Garlic',size:'1 bulb',price:0.79,cat:'Produce',q:'Knoblauch'},
+  mushrooms:{name:'Mushrooms',size:'250 g',price:1.99,cat:'Produce',q:'Champignons'},
+  salad:{name:'Mixed salad',size:'200 g',price:1.99,cat:'Produce',q:'Salatmix'},
+  quinoa:{name:'Quinoa',size:'500 g',price:3.49,cat:'Pantry',q:'Quinoa'},
+  brownrice:{name:'Wholegrain rice',size:'1 kg',price:2.79,cat:'Pantry',q:'Naturreis'},
+  oliveoil:{name:'Olive oil',size:'500 ml',price:6.99,cat:'Pantry',q:'Olivenöl'},
+  toast:{name:'Wholegrain toast',size:'500 g',price:1.79,cat:'Bakery',q:'Vollkorntoast'},
 };
-const CAT_ORDER=['Produce','Protein','Dairy','Bakery','Pantry','Frozen'];
+/* approx. nutrition per 100 g [kcal, protein g] and pack weights for non-gram sizes */
+const NUT={chicken:[110,23],salmon:[200,20],turkey:[105,22],eggs:[143,13],tofu:[125,13],skyr:[63,11],yogurt:[120,5],parmesan:[400,33],feta:[260,17],rice:[350,7],pasta:[350,13],passata:[35,1.5],chickpeas:[120,7],kidney:[110,8],corn:[80,3],lentils:[340,25],coconut:[190,2],curry:[100,2],soy:[60,8],oats:[370,13],wraps:[300,9],bread:[250,9],breadS:[250,9],broccoli:[35,3],broccoliF:[35,3],spinach:[23,3],potatoes:[77,2],beans:[31,2],lettuce:[17,1],cucumber:[15,.7],tomatoes:[18,1],bananas:[90,1],apples:[52,.3],peppers:[30,1],zucchini:[17,1],carrots:[41,1],oranges:[47,1],milk:[64,3.4],nuts:[600,18],berries:[50,1],frozenveg:[45,2.5],beef:[180,20],steak:[150,22],pork:[120,22],turkeymince:[140,20],ham:[110,20],tuna:[110,25],quark:[70,12],cottage:[100,12],mozzarella:[250,18],cheese:[350,25],sweetpot:[86,1.6],avocado:[160,2],onions:[40,1],garlic:[150,6],mushrooms:[22,3],salad:[20,1.5],quinoa:[370,14],brownrice:[350,8],oliveoil:[880,0],toast:[250,9]};
+const PACKG={eggs:600,wraps:360,lettuce:400,cucumber:400,zucchini:300,salmon:250,avocado:200,garlic:50};
+function packGrams(k){ if(PACKG[k]) return PACKG[k]; const m=String(CATALOG[k].size).match(/([\d.,]+)\s*(kg|g|ml|l)\b/i); if(!m) return null; let v=parseFloat(m[1].replace(',','.')); if(/^(kg|l)$/i.test(m[2])) v*=1000; return v; }
+function mealNutrition(needs){ let kcal=0,prot=0; for(const [k,share] of Object.entries(needs)){ const g=packGrams(k), n=NUT[k]; if(!g||!n) continue; kcal+=g*share*n[0]/100; prot+=g*share*n[1]/100; } return {kcal:Math.round(kcal),protein:Math.round(prot)}; }
+const PROTEIN_KEYS=['chicken','salmon','turkey','eggs','tofu','beef','steak','pork','turkeymince','ham','tuna','quark','cottage','lentils','chickpeas','kidney','skyr'];
+const CAT_ORDER=['Produce','Protein','Dairy','Bakery','Pantry','Frozen','Other'];
 const MEALS={
   chicken_bowl:{name:'Chicken & rice bowl',fav:'Chicken & rice',veg:false,protein:52,kcal:640,min:20,needs:{chicken:.5,rice:.15,broccoli:.5}},
   tomato_pasta:{name:'Spinach tomato pasta',fav:'Pasta',veg:true,protein:26,kcal:610,min:15,needs:{pasta:.5,passata:.5,spinach:.5,parmesan:.3}},
@@ -785,7 +832,7 @@ const DATES={Mon:'7 Dec',Tue:'8 Dec',Wed:'9 Dec',Thu:'10 Dec',Fri:'11 Dec',Sat:'
 
 /* ================= app state ================= */
 const S={goal:null,favs:[],diet:'None',routine:{Mon:'home',Tue:'home',Wed:'home',Thu:'changes',Fri:'changes',Sat:'changes',Sun:'home'},
-  household:1,budget:50,days:{},guests:{},plan:{},adjust:{},exclude:[],log:[],pantry:{},swap:{},memory:[]};
+  household:1,budget:50,days:{},guests:{},plan:{},adjust:{},exclude:[],log:[],pantry:{},swap:{},memory:[],extras:[],manual:{}};
 function mealCost(id){const m=MEALS[id];return Object.entries(m.needs).reduce((a,[k,v])=>{const c=CATALOG[k];return a+(c.deal||c.price)*v;},0);}
 function allowed(id){const m=MEALS[id]; if(S.diet!=='None'&&!m.veg) return false; if(S.exclude.some(k=>m.needs[k])) return false; return true;}
 function scoreMeal(id,day){
@@ -817,16 +864,18 @@ function compute(){
   const keys=new Set([...Object.keys(need),...Object.keys(S.adjust)]); const items=[];
   for(const k0 of keys){ const k=(S.swap&&S.swap[k0])||k0; if(!CATALOG[k]) continue; let q=Math.ceil(Math.max(0,(need[k0]||0)-((S.pantry||{})[k0]||0))-1e-9); q=Math.max(0,q+(S.adjust[k0]||0)); if(q<=0) continue;
     const c=CATALOG[k]; const unit=c.deal||c.price; items.push({k:k0,...c,qty:q,unit,line:unit*q,save:c.deal?(c.price-c.deal)*q:0,orig:c.price*q,reason:reasonFor(k0)+(k!==k0?' · swapped after review':'')}); }
+  (S.extras||[]).forEach(x=>{ if(x.qty>0) items.push({k:x.id,name:x.name,size:'',cat:'Other',q:x.name,qty:x.qty,unit:0,line:0,save:0,orig:0,reason:'Added by you · price at store',extra:true}); });
   const total=items.reduce((a,b)=>a+b.line,0), savings=items.reduce((a,b)=>a+b.save,0);
   return {items,total,savings,count:items.reduce((a,b)=>a+b.qty,0)};
 }
 function reasonFor(k){const ds=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id].needs[k]); if(ds.length) return 'For '+ds.join(', '); if(staples()[k]) return 'Breakfast & snacks'; return (S.aiAdded||{})[k]?'Suggested by assistant':'Added by you';}
+function mealKey(name){return String(name||'meal').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'meal';}
 function wasteAvoided(){ // estimate: flexible meals on uncertain days + skipped days without leftovers
   let v=0; for(const d of DAYS){ if(S.routine[d]==='changes'&&S.plan[d]&&MEALS[S.plan[d].id].flex) v+=2.5; if(S.days[d]==='out') v+=1.5; } return v; }
 
 /* ================= change log with undo ================= */
 let logId=0;
-const snap=()=>JSON.parse(JSON.stringify({days:S.days,guests:S.guests,plan:S.plan,adjust:S.adjust,exclude:S.exclude,diet:S.diet,budget:S.budget,goal:S.goal,household:S.household,noBreakfast:!!S.noBreakfast,aiAdded:S.aiAdded||{},pantry:S.pantry||{},swap:S.swap||{}}));
+const snap=()=>JSON.parse(JSON.stringify({days:S.days,guests:S.guests,plan:S.plan,adjust:S.adjust,exclude:S.exclude,diet:S.diet,budget:S.budget,goal:S.goal,household:S.household,noBreakfast:!!S.noBreakfast,aiAdded:S.aiAdded||{},pantry:S.pantry||{},swap:S.swap||{},extras:S.extras||[],manual:S.manual||{}}));
 function restore(x){Object.assign(S,JSON.parse(JSON.stringify(x)));}
 function change(text,why,fn,source){
   const before=snap(), t0=compute().total; fn(); buildPlan(); const t1=compute().total;
@@ -856,7 +905,9 @@ Conversation rules:
 4. If the user declines your suggestion: reply with ONE short sentence, changes {}, options []. Do not suggest anything again in this conversation.
 5. If the user accepts a suggestion from the previous assistant message (see "suggested items" in the history): add exactly those items (re-send the customMeal with the same id, the extra ingredients and an updated name such as "Chicken & rice with peppers and carrots", and assign it again in "meals"; use "add" only for fruit or snacks), confirm in one sentence, options [].
 6. Use only day keys Mon..Sun, meal ids and item keys from the context. "out" = not eating at home. guests = extra people beyond the household ("cook for two" with household 1 = 1). "exclude" removes an ingredient from all meals. Budget = weekly euros. Never invent prices.
-7. Off-topic: change nothing and say briefly what you can help with.
+7. If the user asks for a food that has NO item key in the catalogue (e.g. lamb, tempeh), never invent a key. Say that it is not in the product range yet and offer the 1-2 closest catalogue items as options (e.g. "Use lean beef mince instead?"). Change nothing until they choose. Beef, pork, tuna, quark etc. ARE in the catalogue: use them.
+8. The user's own saved meals have ids starting with "my_"; you may assign them in "meals" when the user asks for them.
+9. Off-topic: change nothing and say briefly what you can help with.
 Keep messages short: max 4 sentences, no markdown.`;
 async function askGemini(){
   const hist=CHAT.slice(-10); const contents=hist.map((m,i)=>({role:m.role,parts:[{text:i===hist.length-1?'Context:\n'+JSON.stringify(aiContext())+'\n\nReply language: '+userLang()+' (message, options and meal names in this language)\n\nUser message:\n'+m.text:m.text}]}));
@@ -887,19 +938,24 @@ function rulesInterpret(text){
 }
 function applyAI(r,source,userText){
   const ch=r.changes||r; S.aiAdded=S.aiAdded||{};
-  const clean={days:{},guests:{},meals:{},add:[],remove:[],exclude:[],custom:[]};
+  const clean={days:{},guests:{},meals:{},add:[],remove:[],exclude:[],custom:[],unknown:[]};
   (Array.isArray(ch.customMeals)?ch.customMeals:[]).slice(0,3).forEach(cm=>{
     if(!cm||!cm.ingredients) return; const id='custom_'+String(cm.id||cm.name||'meal').toLowerCase().replace(/^custom_/,'').replace(/[^a-z0-9]+/g,'_').slice(0,30);
-    const needs={}; for(const [k,v] of Object.entries(cm.ingredients)) if(CATALOG[k]) needs[k]=Math.max(0.05,Math.min(3,+v||0.3));
+    const needs={}; for(const [k,v] of Object.entries(cm.ingredients)){ if(CATALOG[k]) needs[k]=Math.max(0.05,Math.min(3,+v||0.3)); else clean.unknown.push(String(k)); }
     if(!Object.keys(needs).length) return;
-    clean.custom.push({id,meal:{name:String(cm.name||'Custom meal').slice(0,60),fav:'',veg:!!cm.vegetarian,protein:Math.round(+cm.protein||40),kcal:Math.round(+cm.kcal||600),min:20,needs,custom:true}});
+    const nut=mealNutrition(needs);
+    clean.custom.push({id,meal:{name:String(cm.name||'Custom meal').slice(0,60),fav:'',veg:!!cm.vegetarian,protein:nut.protein||Math.round(+cm.protein||30),kcal:nut.kcal||Math.round(+cm.kcal||600),min:20,needs,custom:true}});
   });
   const customIds=clean.custom.map(c=>c.id); window.__lastCustom=clean.custom.length?clean.custom[0].id:null;
   for(const [d,v] of Object.entries(ch.days||{})) if(DAYS.includes(d)&&['home','out','guests'].includes(v)) clean.days[d]=v;
   for(const [d,v] of Object.entries(ch.guests||{})) if(DAYS.includes(d)) clean.guests[d]=Math.max(0,Math.min(6,+v||0));
   for(const [d,v0] of Object.entries(ch.meals||{})){ if(!DAYS.includes(d)) continue; let v=String(v0); if(!MEALS[v]&&!customIds.includes(v)){const alt='custom_'+v.toLowerCase().replace(/^custom_/,'').replace(/[^a-z0-9]+/g,'_').slice(0,30); if(customIds.includes(alt)||MEALS[alt]) v=alt; else continue;} clean.meals[d]=v; }
   // a custom meal that was defined but not assigned (e.g. updated recipe) replaces itself where already planned
-  (Array.isArray(ch.add)?ch.add:[]).forEach(a=>{if(a&&CATALOG[a.item]) clean.add.push({item:a.item,qty:Math.max(1,Math.min(5,+a.qty||1))});});
+  (Array.isArray(ch.add)?ch.add:[]).forEach(a=>{if(a&&CATALOG[a.item]) clean.add.push({item:a.item,qty:Math.max(1,Math.min(5,+a.qty||1))}); else if(a&&a.item) clean.unknown.push(String(a.item));});
+  // safety net: meal name promises a protein source but none survived
+  const PROT_WORDS=/(beef|rind|steak|chicken|hühn|huhn|hähn|pork|schwein|fish|fisch|lachs|salmon|tuna|thun|turkey|pute|lamb|lamm)/i;
+  clean.flag=clean.custom.filter(c=>PROT_WORDS.test(c.meal.name)&&!Object.keys(c.meal.needs).some(k=>PROTEIN_KEYS.includes(k))).map(c=>c.meal.name);
+  window.__aiNotes={unknown:[...new Set(clean.unknown)],flag:clean.flag};
   (Array.isArray(ch.remove)?ch.remove:[]).forEach(k=>{if(CATALOG[k]) clean.remove.push(k);});
   (Array.isArray(ch.exclude)?ch.exclude:[]).forEach(k=>{if(CATALOG[k]) clean.exclude.push(k);});
   const diet=['None','Vegetarian'].includes(ch.diet)?ch.diet:null;
@@ -932,10 +988,10 @@ function gramsOf(k,share){const m=String(CATALOG[k].size).match(/([\d.,]+)\s*(kg
 function userLang(){const t=CHAT.filter(m=>m.role==='user').map(m=>m.text).join(' ').toLowerCase(); return /[äöüß]|\b(ich|nur|mit|und|die|der|das|woche|bitte|nicht|kein|keine|soll|möchte|will|ja|nein|essen|frühstück)\b/.test(t)?'German':'English';}
 async function askNutrition(mealId,userText){
   const m=MEALS[mealId]; if(!m) return null; const L=userLang(); const de=L==='German';
-  const ingr=Object.entries(m.needs).map(([k,v])=>{const g=gramsOf(k,v);return (de?CATALOG[k].q:CATALOG[k].name)+(g?' ~'+g+' g':'');});
+  const ingr=Object.entries(m.needs).map(([k,v])=>{const pg=packGrams(k); const g=pg?Math.round(pg*v):null;return (de?CATALOG[k].q:CATALOG[k].name)+(g?' ~'+g+' g':'');});
   const cand=['peppers','broccoli','carrots','zucchini','spinach','tomatoes','cucumber','oranges','apples','berries','nuts','yogurt','milk','beans','frozenveg','lettuce'].filter(k=>!m.needs[k]).map(k=>k+' = '+(de?CATALOG[k].q:CATALOG[k].name));
   const body={systemInstruction:{parts:[{text:'You are a nutrition helper in a grocery app. Write ONLY in '+L+'. Return ONLY JSON {"message":"...","options":["..."],"suggest":["item_key"]}. message: max 3 sentences, no markdown: approx kcal and protein of ONE dinner based exactly on the listed ingredients and amounts; then name 1-3 nutrients that are realistically low given THESE ingredients (never claim vegetables are missing if vegetables are listed); then, ONLY if something relevant is really missing, ask whether to add 2-3 items chosen from the candidate list (use the names exactly as given in the candidate list; never show keys). suggest = those item keys. options = '+(de?'["Ja","Nein"]':'["Yes","No"]')+'. If the meal is already balanced, do not ask anything: say it looks balanced, suggest [], options [].'}]},
-    contents:[{role:'user',parts:[{text:'Dinner every day this week: '+m.name+'\nIngredients per portion: '+ingr.join(', ')+'\nBreakfast: '+(S.noBreakfast?'none':'oats, bananas, skyr')+'\nCandidate items: '+cand.join('; ')}]}],
+    contents:[{role:'user',parts:[{text:'Dinner every day this week: '+m.name+'\nComputed per portion (use these numbers): '+m.kcal+' kcal, '+m.protein+' g protein\nIngredients per portion: '+ingr.join(', ')+'\nBreakfast: '+(S.noBreakfast?'none':'oats, bananas, skyr')+'\nCandidate items: '+cand.join('; ')}]}],
     generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:600}};
   const r=await fetch(CONFIG.SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({stage:'ai',body})});
   const j=await r.json(); if(j.error) return null;
@@ -956,9 +1012,13 @@ async function sendAI(text){
   try{ if(!CONFIG.SHEET_URL) throw new Error('offline'); try{ res=await askGemini(); }catch(e1){ await new Promise(r=>setTimeout(r,1200)); res=await askGemini(); } }
   catch(e){ source='rules'; res=rulesInterpret(text); }
   let changed=false; try{ changed=applyAI(res,source,text); }catch(e){ console.error(e); }
-  let msg=res.message||'Done.'; let opts=(Array.isArray(res.options)?res.options:[]).slice(0,5).map(o=>String(o).slice(0,70)); let sugNote='';
+  let msg=res.message||'Done.'; const notes=window.__aiNotes||{unknown:[],flag:[]}; window.__aiNotes=null;
+  if(notes.unknown&&notes.unknown.length) msg+='\n\nNote: '+notes.unknown.join(', ')+' '+(notes.unknown.length>1?'are':'is')+' not in our product range yet, so '+(notes.unknown.length>1?'they are':'it is')+' not in your basket. You can add it manually below the basket.';
+  if(notes.flag&&notes.flag.length) msg+='\n\nCheck: "'+notes.flag[0]+'" has no protein source in the basket. Please tell me which one to use.'; let opts=(Array.isArray(res.options)?res.options:[]).slice(0,5).map(o=>String(o).slice(0,70)); let sugNote='';
   const prevModel=CHAT.filter(m=>m.role==='model').slice(-1)[0]; const answeringSuggestion=!!(prevModel&&prevModel.suggested);
-  if(source==='ai'&&changed&&window.__lastCustom&&!answeringSuggestion){ try{ const nut=await askNutrition(window.__lastCustom,text); if(nut&&nut.message){ msg=msg+'\n\n'+nut.message; opts=(nut.options||[]).slice(0,3).map(String); if(nut.suggest&&nut.suggest.length) sugNote=' [suggested items: '+nut.suggest.join(', ')+' for meal id '+window.__lastCustom+']'; } }catch(e){} }
+  const planned=(()=>{const c={}; DAYS.forEach(d=>{if(S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id]&&MEALS[S.plan[d].id].custom) c[S.plan[d].id]=(c[S.plan[d].id]||0)+1;}); const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return top&&top[1]>=3?top[0]:null;})();
+  const checkId=window.__lastCustom&&planned?planned:null;
+  if(source==='ai'&&changed&&checkId&&!answeringSuggestion){ try{ const nut=await askNutrition(checkId,text); if(nut&&nut.message){ msg=msg+'\n\n'+nut.message; opts=(nut.options||[]).slice(0,3).map(String); if(nut.suggest&&nut.suggest.length) sugNote=' [suggested items: '+nut.suggest.join(', ')+' for meal id '+checkId+']'; } }catch(e){} }
   CHAT.push({role:'model',text:msg+(opts.length?' [options offered: '+opts.join(' | ')+']':'')+sugNote,display:msg,options:opts,source,suggested:!!sugNote});
   renderChat(false); $('#aiSend').disabled=false; aiBusy=false;
   session.ai.push({text,source,changed,reply:msg.slice(0,400),options:opts.join(' | '),ms:Date.now()-t0}); logEv('ai',{source,changed}); persist();
@@ -982,9 +1042,9 @@ function renderApp(){
   const groups={}; b.items.forEach(i=>(groups[i.cat]=groups[i.cat]||[]).push(i));
   $('#basket').innerHTML=CAT_ORDER.filter(c=>groups[c]).map(c=>`<div class="cat">${c}</div>`+groups[c].map(i=>`
     <div class="item"><div class="thumb">${i.name[0]}</div>
-      <div><div class="nm"><a href="https://shop.billa.at/suche/${encodeURIComponent(i.q)}" target="_blank" rel="noopener" data-billa="${i.k}">${i.name}</a> <span class="muted small">· ${i.size}</span></div>
+      <div><div class="nm"><a href="https://shop.billa.at/suche/${encodeURIComponent(i.q)}" target="_blank" rel="noopener" data-billa="${i.k}">${esc(i.name)}</a>${i.size?` <span class="muted small">· ${i.size}</span>`:''}</div>
       <div class="meta"><span>${i.reason}</span>${i.deal?`<span class="tag deal">BILLA deal −${Math.round((1-i.deal/i.price)*100)}%</span>`:''}${S.adjust[i.k]?'<span class="tag you">Changed</span>':''}</div></div>
-      <div class="price"><div class="p">${eur(i.line)}</div>${i.save?`<s>${eur(i.orig)}</s>`:''}<div class="qty"><button data-dec="${i.k}" aria-label="less">−</button><span>${i.qty}</span><button data-inc="${i.k}" aria-label="more">+</button></div></div>
+      <div class="price"><div class="p">${i.extra?'–':eur(i.line)}</div>${i.save?`<s>${eur(i.orig)}</s>`:''}<div class="qty"><button data-${i.extra?'xdec':'dec'}="${i.k}" aria-label="less">−</button><span>${i.qty}</span><button data-${i.extra?'xinc':'inc'}="${i.k}" aria-label="more">+</button></div></div>
     </div>`).join('')).join('');
   $('#bCount').textContent=`${b.count} items · ${b.items.length} products`;
   $('#logCount').textContent=S.log.length;
@@ -996,7 +1056,7 @@ function renderApp(){
     <div class="row between" style="padding:8px 0"><span><b>Total this week</b></span><b class="tnum">${eur(b.savings+wa)}</b></div>
     <p class="muted small" style="margin-top:6px">In the real app this adds up over the month, so you can see if JUST ENOUGH pays for itself.</p>`;
   $('#ctaTotal').textContent=eur(b.total);
-  renderWeekFull(); renderSide(); if($('#sub-profile').classList.contains('active')) renderProfile();
+  renderWeekFull(); renderSide(); if(typeof renderMyMeals==='function') renderMyMeals(); if($('#sub-profile').classList.contains('active')) renderProfile();
 }
 
 /* ================= restored sections: navigation, my week, pantry, review, goals & memory ================= */
@@ -1004,6 +1064,7 @@ function goSub(name){
   $$('.subv').forEach(x=>x.classList.toggle('active',x.id==='sub-'+name));
   $$('#snav [data-sub]').forEach(b=>b.classList.toggle('on',b.dataset.sub===name));
   if(name==='profile') renderProfile();
+  if(name==='meals'){renderMM();renderMyMeals();}
   if(name==='review') renderReview();
   window.scrollTo({top:0,behavior:'smooth'}); logEv('nav',{sub:name});
 }
@@ -1016,24 +1077,6 @@ function renderWeekFull(){
       ${st!=='out'&&m?`<div class="wmac"><span>${m.kcal} kcal</span><span>${m.protein} g protein</span>${st==='guests'?`<span>+${S.guests[d]} guest</span>`:''}</div>`:''}
       <div class="seg"><button class="${st==='home'?'on':''}" data-wd="${d}" data-wv="home">Home</button><button class="${st==='guests'?'on':''}" data-wd="${d}" data-wv="guests">+1 guest</button><button class="${st==='out'?'on':''}" data-wd="${d}" data-wv="out">Out</button></div></div>`;}).join('');
 }
-/* pantry */
-const FOUND=[{k:'eggs',name:'Eggs',amt:'about 6',conf:96,val:.6},{k:'yogurt',name:'Greek yogurt',amt:'about ½ tub',conf:91,val:.5},{k:'passata',name:'Tomato passata',amt:'1 bottle',conf:94,val:1},{k:'rice',name:'Basmati rice',amt:'about ½ pack',conf:88,val:.5},{k:'pasta',name:'Wholegrain pasta',amt:'1 pack',conf:93,val:1},{k:'broccoli',name:'Broccoli',amt:'1 head',conf:84,val:1},{k:'bananas',name:'Bananas',amt:'4 pieces, very ripe',conf:79,val:.5}];
-let foundOn={};
-$('#scanBtn').addEventListener('click',()=>{
-  const ph=$('#photo'); ph.classList.add('scanning'); $('#scanBtn').disabled=true; $('#scanBtn').textContent='Scanning…'; $$('.det').forEach(d=>d.classList.remove('show')); logEv('pantry_scan');
-  setTimeout(()=>{ ph.classList.remove('scanning'); $$('.det').forEach((d,i)=>setTimeout(()=>d.classList.add('show'),i*140)); FOUND.forEach(f=>foundOn[f.k]=f.k!=='bananas'); renderFound(); $('#scanBtn').disabled=false; $('#scanBtn').textContent='Scan again'; $('#scanHint').textContent='7 items recognised (simulated)'; },3000);
-});
-function renderFound(){
-  $('#foundCount').textContent=FOUND.length+' items';
-  $('#found').innerHTML=FOUND.map(f=>`<div class="frow"><div><b style="font-weight:500">${f.name}</b><div class="muted small">${f.amt} · ${f.conf}% sure</div></div><button class="toggle ${foundOn[f.k]?'on':''}" data-found="${f.k}" aria-label="toggle"></button></div>`).join('');
-  $('#applyPantry').style.display='flex';
-}
-$('#found').addEventListener('click',e=>{const t=e.target.closest('[data-found]'); if(!t) return; foundOn[t.dataset.found]=!foundOn[t.dataset.found]; renderFound();});
-$('#applyPantry').addEventListener('click',()=>{
-  const next={}; FOUND.forEach(f=>{if(foundOn[f.k]) next[f.k]=f.val;}); const names=FOUND.filter(f=>foundOn[f.k]).map(f=>f.name.toLowerCase());
-  change('Using what you already have','Skipped or reduced: '+names.join(', '),()=>{S.pantry=next;},'pantry');
-  addMemory('Fridge scanned','Items at home are used before buying new ones','pantry'); logEv('pantry_apply',{n:names.length}); goSub('home'); toast('Basket updated with what you have');
-});
 /* weekly review */
 const LAST=[{k:'spinach',name:'Baby spinach',amt:'2 bags',val:2.58},{k:'bread',name:'Sourdough bread',amt:'1 loaf',val:2.49},{k:'broccoli',name:'Broccoli',amt:'1 head',val:1.79},{k:'chicken',name:'Chicken breast',amt:'2 packs',val:8.98},{k:'yogurt',name:'Greek yogurt',amt:'1 tub',val:1.99},{k:'bananas',name:'Bananas',amt:'1 kg',val:1.69}];
 const HIST=[6.4,5.1,7.2,4.6]; const REV={}; LAST.forEach(l=>REV[l.k]='used'); let reviewed=false;
@@ -1067,6 +1110,7 @@ function seedMemory(){
   const ch=DAYS.filter(d=>S.routine[d]==='changes'); if(ch.length) S.memory.push({t:ch.map(d=>FULL[d]).join(', ')+' often change',s:'These days get flexible meals that keep',src:'setup'});
   const out=DAYS.filter(d=>S.routine[d]==='out'); if(out.length) S.memory.push({t:'Usually out on '+out.map(d=>FULL[d]).join(', '),s:'No dinner planned on these days',src:'setup'});
   if(S.diet!=='None') S.memory.push({t:S.diet,s:'Set by you during setup',src:'setup'});
+  MY.filter(m=>m.every).forEach(m=>S.memory.push({t:'Weekly favourite: '+m.name,s:'Planned on '+(m.days||[]).join(', '),src:'mymeal'}));
   S.memory.push({t:'Weekly budget €'+S.budget+(S.household>1?' for '+S.household+' people':''),s:'Basket stays within this',src:'setup'});
 }
 function renderProfile(){
@@ -1091,6 +1135,80 @@ $('#pfBudget').addEventListener('input',e=>{$('#pfBudgetV').textContent='€'+e.
 $('#pfBudget').addEventListener('change',e=>{const v=+e.target.value; change('Budget set to €'+v,'Changed in Goals & memory',()=>{S.budget=v;},'manual'); renderProfile();});
 $('#skipApprove2').addEventListener('click',()=>{logEv('skip_approve_side');renderResult();go('result');});
 function renderSide(){const b=compute(); $('#navCount').textContent=b.count; $('#sideCard').innerHTML=`This week<b>${eur(b.total)} · ${b.count} items</b>${b.total<=S.budget?eur(S.budget-b.total)+' under budget':'Over budget by '+eur(b.total-S.budget)}`;}
+
+/* ================= My meals + manual add ================= */
+const MYKEY='je_my_meals_v1';
+let MY=[]; try{MY=JSON.parse(localStorage.getItem(MYKEY)||'[]')}catch(e){MY=[]}
+function saveMy(){try{localStorage.setItem(MYKEY,JSON.stringify(MY))}catch(e){}}
+function registerMy(){MY.forEach(m=>{MEALS[m.id]={name:m.name,fav:'',veg:!Object.keys(m.needs).some(k=>['chicken','salmon','turkey','beef','steak','pork','turkeymince','ham','tuna'].includes(k)),protein:m.protein,kcal:m.kcal,min:m.min||20,needs:m.needs,custom:true,mine:true};});}
+registerMy();
+function applyRecurring(){MY.filter(m=>m.every&&m.days&&m.days.length).forEach(m=>m.days.forEach(d=>{if(S.days[d]!=='out') S.plan[d]={id:m.id,locked:true};}));}
+function catSearch(q){ q=q.trim().toLowerCase(); if(!q) return []; return Object.entries(CATALOG).filter(([k,c])=>!['breadS','broccoliF'].includes(k)&&(c.name.toLowerCase().includes(q)||c.q.toLowerCase().includes(q)||k.includes(q))).slice(0,7); }
+function attachSuggest(input,box,onPick,allowFree){
+  let hl=-1;
+  const render=()=>{ const res=catSearch(input.value); const free=allowFree&&input.value.trim()&&!res.some(([k,c])=>c.name.toLowerCase()===input.value.trim().toLowerCase());
+    box.innerHTML=res.map(([k,c],i)=>`<button data-k="${k}" class="${i===hl?'hl':''}">${esc(c.name)}<span>${c.size} · ${eur(c.deal||c.price)}</span></button>`).join('')+(free?`<button data-free="1">Add "${esc(input.value.trim())}" <span>price at store</span></button>`:'');
+    box.classList.toggle('open',!!box.innerHTML); };
+  input.addEventListener('input',()=>{hl=-1;render();});
+  input.addEventListener('focus',render);
+  input.addEventListener('blur',()=>setTimeout(()=>box.classList.remove('open'),180));
+  input.addEventListener('keydown',e=>{ const n=box.querySelectorAll('button').length; if(e.key==='ArrowDown'){hl=Math.min(n-1,hl+1);render();e.preventDefault();} if(e.key==='ArrowUp'){hl=Math.max(0,hl-1);render();e.preventDefault();} if(e.key==='Enter'){e.preventDefault(); const b=box.querySelectorAll('button')[hl>=0?hl:0]; if(b) b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));} });
+  box.addEventListener('mousedown',e=>{const b=e.target.closest('button'); if(!b) return; e.preventDefault(); if(b.dataset.k) onPick(b.dataset.k,null); else onPick(null,input.value.trim()); input.value=''; box.classList.remove('open');});
+}
+/* manual add to basket */
+function addToBasket(k,free){
+  if(k){ change(`Added ${CATALOG[k].name}`,'Added by you',()=>{S.adjust[k]=(S.adjust[k]||0)+1; S.manual[k]=true;},'manual'); logEv('add_item',{k}); toast(CATALOG[k].name+' added'); }
+  else if(free){ const hit=catSearch(free)[0]; const id='x_'+mealKey(free);
+    change(`Added ${free}`,'Not in our product list yet · price at store',()=>{const ex=S.extras.find(z=>z.id===id); if(ex) ex.qty++; else S.extras.push({id,name:free.slice(0,40),qty:1});},'manual'); logEv('add_free',{name:free}); toast(free+' added'); }
+  session.edits++;
+}
+attachSuggest($('#addItem'),$('#addSugg'),addToBasket,true);
+$('#addItemBtn').addEventListener('click',()=>{const v=$('#addItem').value.trim(); if(!v) return; const hit=catSearch(v).find(([k,c])=>c.name.toLowerCase()===v.toLowerCase()); addToBasket(hit?hit[0]:null,hit?null:v); $('#addItem').value='';});
+/* create meal form */
+let MM={ingr:{},days:[],every:false};
+function defaultShare(k){const g=packGrams(k); const c=CATALOG[k].cat; const want=PROTEIN_KEYS.includes(k)&&c==='Protein'?180:['rice','pasta','quinoa','brownrice','oats','lentils'].includes(k)?80:k==='oliveoil'?10:c==='Produce'||c==='Frozen'?150:100; return g?Math.min(1,want/g):0.5;}
+function renderMM(){
+  $('#mmIngr').innerHTML=Object.entries(MM.ingr).map(([k,share])=>{const g=packGrams(k); return `<div class="ing"><span>${esc(CATALOG[k].name)}</span><span class="row" style="gap:6px"><input type="text" inputmode="numeric" data-mmq="${k}" value="${g?Math.round(share*g):share}"><span class="u">${g?'g':'pack'}</span></span><button data-mmrm="${k}" aria-label="remove">×</button></div>`;}).join('')||'<div class="empty">No ingredients yet. Search above, e.g. "beef".</div>';
+  const n=mealNutrition(MM.ingr); $('#mmEst').textContent=Object.keys(MM.ingr).length?`≈ ${n.kcal} kcal · ${n.protein} g protein per portion`:'';
+  $('#mmDays').innerHTML=DAYS.map(d=>`<button class="opt ${MM.days.includes(d)?'on':''}" data-mmday="${d}">${d}</button>`).join('');
+  $('#mmEvery').classList.toggle('on',MM.every);
+}
+attachSuggest($('#mmSearch'),$('#mmSugg'),(k)=>{ if(k&&!MM.ingr[k]){MM.ingr[k]=defaultShare(k);} renderMM(); },false);
+$('#mmIngr').addEventListener('click',e=>{const b=e.target.closest('[data-mmrm]'); if(b){delete MM.ingr[b.dataset.mmrm]; renderMM();}});
+$('#mmIngr').addEventListener('change',e=>{const i=e.target.closest('[data-mmq]'); if(!i) return; const k=i.dataset.mmq, g=packGrams(k); const v=parseFloat(String(i.value).replace(',','.'))||0; MM.ingr[k]=Math.max(0.02,Math.min(4,g?v/g:v)); renderMM();});
+$('#mmDays').addEventListener('click',e=>{const b=e.target.closest('[data-mmday]'); if(!b) return; const d=b.dataset.mmday; MM.days=MM.days.includes(d)?MM.days.filter(x=>x!==d):[...MM.days,d]; renderMM();});
+$('#mmEvery').addEventListener('click',()=>{MM.every=!MM.every; renderMM();});
+$('#mmSave').addEventListener('click',()=>{
+  const name=$('#mmName').value.trim(); if(!name||!Object.keys(MM.ingr).length){$('#mmErr').style.display='block';return;} $('#mmErr').style.display='none';
+  let id='my_'+mealKey(name); if(MEALS[id]&&!MY.find(m=>m.id===id)) id+='_'+Date.now().toString(36).slice(-3);
+  const n=mealNutrition(MM.ingr); const m={id,name,needs:{...MM.ingr},kcal:n.kcal,protein:n.protein,every:MM.every,days:[...MM.days],min:20};
+  MY=MY.filter(x=>x.id!==id); MY.unshift(m); saveMy(); registerMy();
+  if(m.days.length) change(`${name} added on ${m.days.join(', ')}`,'Your own meal'+(m.every?' · weekly favourite':''),()=>{m.days.forEach(d=>{delete S.days[d]; S.plan[d]={id,locked:true};});},'manual');
+  addMemory((m.every?'Weekly favourite: ':'Your meal: ')+name,Object.keys(m.needs).map(k=>CATALOG[k].name).join(', '),'mymeal');
+  logEv('mymeal_create',{name,ingr:Object.keys(m.needs).join(','),every:m.every,days:m.days.join(',')});
+  MM={ingr:{},days:[],every:false}; $('#mmName').value=''; renderMM(); renderMyMeals(); renderApp(); toast('Meal saved');
+});
+function daysWith(id){return DAYS.filter(d=>S.plan[d]&&S.plan[d].id===id&&S.days[d]!=='out');}
+function renderMyMeals(){
+  $('#mmCount').textContent=MY.length+(MY.length===1?' meal':' meals');
+  $('#mmList').innerHTML=MY.length?MY.map(m=>{const on=daysWith(m.id); return `<div class="mmc"><div class="t"><div><b>${esc(m.name)}</b><div class="muted small">${Object.keys(m.needs).map(k=>CATALOG[k].name).join(', ')} · ≈ ${m.kcal} kcal · ${m.protein} g protein</div></div><button class="star ${m.every?'on':''}" data-mmstar="${m.id}">${m.every?'★ Every week':'☆ Every week'}</button></div>
+    <div class="dchips">${DAYS.map(d=>`<button class="${on.includes(d)?'on':''}" data-mmid="${m.id}" data-mmd="${d}">${d}</button>`).join('')}</div>
+    <div class="acts"><button class="link" data-mmdel="${m.id}">Delete</button></div></div>`;}).join(''):'<div class="empty">No meals yet. Create your first one on the left.</div>';
+  const ai=[...new Set(DAYS.map(d=>S.plan[d]&&S.plan[d].id).filter(id=>id&&MEALS[id]&&MEALS[id].custom&&!MEALS[id].mine))];
+  $('#mmFromAi').style.display=ai.length?'block':'none';
+  $('#mmAiList').innerHTML=ai.map(id=>`<div class="row between" style="padding:8px 0"><span>${esc(MEALS[id].name)}</span><button class="btn btn-soft btn-sm" data-mmsaveai="${id}">Save to my meals</button></div>`).join('');
+  $('#quickMeals').innerHTML=MY.length?`<span class="lab">Your meals:</span>`+MY.slice(0,5).map(m=>`<button class="chip" data-qm="${m.id}">${esc(m.name)} +</button>`).join(''):'';
+}
+$('#sub-meals').addEventListener('click',e=>{
+  const dc=e.target.closest('[data-mmd]');
+  if(dc){const id=dc.dataset.mmid, d=dc.dataset.mmd, m=MY.find(x=>x.id===id); const has=daysWith(id).includes(d);
+    change(has?`${m.name} removed from ${FULL[d]}`:`${m.name} on ${FULL[d]}`,'Your own meal',()=>{ if(has){S.plan[d]={id:S.plan[d].id,locked:false}; delete S.plan[d];} else {delete S.days[d]; S.plan[d]={id,locked:true};} },'manual');
+    if(m.every){m.days=daysWith(id); saveMy();} logEv('mymeal_day',{id,d,on:!has}); renderMyMeals(); return;}
+  const st=e.target.closest('[data-mmstar]'); if(st){const m=MY.find(x=>x.id===st.dataset.mmstar); m.every=!m.every; m.days=daysWith(m.id); saveMy(); toast(m.every?'Planned automatically every week':'No longer planned automatically'); logEv('mymeal_every',{id:m.id,every:m.every}); renderMyMeals(); return;}
+  const dl=e.target.closest('[data-mmdel]'); if(dl){const id=dl.dataset.mmdel; const m=MY.find(x=>x.id===id); change(`Deleted meal ${m.name}`,'Removed from your meals',()=>{DAYS.forEach(d=>{if(S.plan[d]&&S.plan[d].id===id) delete S.plan[d];});},'manual'); MY=MY.filter(x=>x.id!==id); saveMy(); renderMyMeals(); return;}
+  const sa=e.target.closest('[data-mmsaveai]'); if(sa){const src=MEALS[sa.dataset.mmsaveai]; const id='my_'+mealKey(src.name); const n=mealNutrition(src.needs); MY=MY.filter(x=>x.id!==id); MY.unshift({id,name:src.name,needs:{...src.needs},kcal:n.kcal,protein:n.protein,every:false,days:[],min:20}); saveMy(); registerMy(); toast('Saved to your meals'); logEv('mymeal_from_ai',{name:src.name}); renderMyMeals(); }
+});
+$('#quickMeals').addEventListener('click',e=>{const b=e.target.closest('[data-qm]'); if(b) goSub('meals');});
 
 /* ================= checkout ================= */
 const STORES=[{n:'BILLA',a:'Josefstädter Straße',d:'Click & Collect counter'},{n:'BILLA',a:'Mariahilfer Straße',d:'Click & Collect counter'},{n:'BILLA PLUS',a:'Westbahnhof',d:'Click & Collect counter'}];
@@ -1151,7 +1269,7 @@ $('#obNext').addEventListener('click',()=>{
   if(!S.goal||S.favs.length<3){$('#obErr').style.display='block';return;} $('#obErr').style.display='none';
   session.onboarding={goal:S.goal,favs:S.favs,diet:S.diet,routine:{...S.routine},household:S.household,budget:S.budget};
   DAYS.forEach(d=>{if(S.routine[d]==='out')S.days[d]='out';});
-  buildPlan(); seedMemory(); go('loading');
+  buildPlan(); applyRecurring(); seedMemory(); go('loading');
   const lds=$$('.ld'); lds.forEach((l,i)=>setTimeout(()=>l.classList.add('done'),400+i*550));
   setTimeout(()=>{renderApp();go('app');},400+lds.length*550+400);
 });
@@ -1167,7 +1285,8 @@ function setDay(d,v){
 }
 $('#week').addEventListener('change',e=>{const s=e.target.closest('select[data-day]'); if(s) setDay(s.dataset.day,s.value);});
 $('#weekFull').addEventListener('click',e=>{const b=e.target.closest('[data-wd]'); if(b) setDay(b.dataset.wd,b.dataset.wv);});
-$('#basket').addEventListener('click',e=>{const b=e.target.closest('[data-inc],[data-dec]'); if(b){const k=b.dataset.inc||b.dataset.dec; S.adjust[k]=(S.adjust[k]||0)+(b.dataset.inc?1:-1); if(!S.adjust[k])delete S.adjust[k]; session.edits++; logEv('qty',{k,dir:b.dataset.inc?'+':'-'}); renderApp(); return;}
+$('#basket').addEventListener('click',e=>{const xb=e.target.closest('[data-xinc],[data-xdec]'); if(xb){const x=S.extras.find(z=>z.id===(xb.dataset.xinc||xb.dataset.xdec)); if(x){x.qty+=xb.dataset.xinc?1:-1; if(x.qty<=0) S.extras=S.extras.filter(z=>z!==x); session.edits++; renderApp();} return;}
+  const b=e.target.closest('[data-inc],[data-dec]'); if(b){const k=b.dataset.inc||b.dataset.dec; S.adjust[k]=(S.adjust[k]||0)+(b.dataset.inc?1:-1); if(!S.adjust[k])delete S.adjust[k]; session.edits++; logEv('qty',{k,dir:b.dataset.inc?'+':'-'}); renderApp(); return;}
   const a=e.target.closest('[data-billa]'); if(a) logEv('billa_link',{k:a.dataset.billa});});
 $('#log').addEventListener('click',e=>{const b=e.target.closest('[data-undo]'); if(b) undo(+b.dataset.undo);});
 $('#copyList').addEventListener('click',async()=>{const b=compute(); const txt=b.items.map(i=>`${i.qty}× ${i.name} (${i.size})`).join('\n'); try{await navigator.clipboard.writeText(txt);toast('Shopping list copied');}catch(e){toast('Copy not available here');} logEv('copy_list');});
@@ -1195,7 +1314,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#checkout').class
   if(q.get('demo')==='fast'){
     S.goal='healthy'; S.favs=['Chicken & rice','Pasta','Curry','Eggs'];
     session.onboarding={goal:S.goal,favs:S.favs,diet:S.diet,routine:{...S.routine},household:S.household,budget:S.budget};
-    buildPlan(); seedMemory(); renderApp(); go('app');
+    buildPlan(); applyRecurring(); seedMemory(); renderApp(); go('app');
   } else { renderOnboard(); go('onboard'); }
 })();
 
