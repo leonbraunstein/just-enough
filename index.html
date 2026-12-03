@@ -153,6 +153,15 @@ input[type=range]{width:100%;accent-color:var(--g9)}
 .ai-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ai-ex button{font-size:12px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);color:#D9E4D6}
 .ai-ex button:hover{background:rgba(255,255,255,.15)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:14px;max-height:380px;overflow:auto;padding-right:4px}
+.chat:empty{display:none}
+.bub{max-width:88%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-line;animation:fade .3s ease}
+.bub.u{align-self:flex-end;background:var(--g3);color:var(--g9);border-bottom-right-radius:4px}
+.bub.a{align-self:flex-start;background:rgba(255,255,255,.08);border-bottom-left-radius:4px}
+.bub .who{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--g3);margin-bottom:4px}
+.opt-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.opt-row button{font-size:13px;padding:7px 14px;border-radius:99px;background:#F4F1E8;color:var(--g9);font-weight:600}
+.opt-row button:hover{background:#fff}
 .ai-reply{margin-top:14px;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;font-size:14px;display:none}
 .ai-reply.show{display:block;animation:fade .4s ease}
 .ai-reply .who{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--g3);margin-bottom:4px}
@@ -336,12 +345,13 @@ input[type=range]{width:100%;accent-color:var(--g9)}
   <div class="ai">
     <h2>Something different this week?</h2>
     <p class="muted small" style="margin-top:4px">Just write it like a message. Try it at least once, this is the part we most want to test.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
     <div class="ai-box">
-      <textarea id="aiText" placeholder="e.g. Dinner with friends on Thursday, and I'm vegetarian this week" maxlength="400"></textarea>
+      <textarea id="aiText" placeholder="e.g. Only chicken and rice this week, or: dinner with friends on Thursday" maxlength="400"></textarea>
       <button class="btn" id="aiSend">Update</button>
     </div>
     <div class="ai-ex" id="aiEx"></div>
-    <div class="ai-reply" id="aiReply"><div class="who" id="aiWho">JUST ENOUGH assistant</div><div id="aiMsg"></div></div>
+    
   </div>
 
   <div class="stats" id="stats"></div>
@@ -546,6 +556,13 @@ const CATALOG={
   tomatoes:{name:'Cherry tomatoes',size:'250 g',price:1.99,cat:'Produce',q:'Cherrytomaten'},
   bananas:{name:'Bananas',size:'1 kg',price:1.69,cat:'Produce',q:'Bananen'},
   apples:{name:'Apples',size:'1 kg',price:2.29,cat:'Produce',q:'Äpfel'},
+  peppers:{name:'Bell peppers',size:'500 g',price:2.49,cat:'Produce',q:'Paprika'},
+  zucchini:{name:'Zucchini',size:'1 pc',price:0.99,cat:'Produce',q:'Zucchini'},
+  carrots:{name:'Carrots',size:'1 kg',price:1.49,cat:'Produce',q:'Karotten'},
+  oranges:{name:'Oranges',size:'1 kg',price:1.99,cat:'Produce',q:'Orangen'},
+  milk:{name:'Milk',size:'1 l',price:1.29,cat:'Dairy',q:'Milch'},
+  nuts:{name:'Mixed nuts',size:'200 g',price:3.29,cat:'Pantry',q:'Nussmischung'},
+  berries:{name:'Frozen berries',size:'300 g',price:2.49,cat:'Frozen',q:'Beeren tiefgekühlt'},
   frozenveg:{name:'Frozen veg mix',size:'750 g',price:2.19,deal:1.59,cat:'Frozen',q:'Tiefkühl Gemüse'},
 };
 const CAT_ORDER=['Produce','Protein','Dairy','Bakery','Pantry','Frozen'];
@@ -596,11 +613,11 @@ function buildPlan(){
   const used={};
   for(const d of DAYS){
     if(S.plan[d]&&S.plan[d].locked&&allowed(S.plan[d].id)) {used[S.plan[d].id]=(used[S.plan[d].id]||0)+1;continue;}
-    const cands=Object.keys(MEALS).filter(allowed).map(id=>({id,s:scoreMeal(id,d)-(used[id]||0)*9})).sort((a,b)=>b.s-a.s);
+    const cands=Object.keys(MEALS).filter(id=>allowed(id)&&!MEALS[id].custom).map(id=>({id,s:scoreMeal(id,d)-(used[id]||0)*9})).sort((a,b)=>b.s-a.s);
     const pick=cands[0]?cands[0].id:'curry'; used[pick]=(used[pick]||0)+1; S.plan[d]={id:pick};
   }
 }
-function staples(){const s={oats:1,bananas:1}; s.skyr=S.goal==='muscle'?3:2; if(S.goal==='healthy')s.apples=1; if(S.diet!=='None'&&S.goal==='muscle')s.tofu=1; return s;}
+function staples(){if(S.noBreakfast) return {}; const s={oats:1,bananas:1}; s.skyr=S.goal==='muscle'?3:2; if(S.goal==='healthy')s.apples=1; if(S.diet!=='None'&&S.goal==='muscle')s.tofu=1; return s;}
 function compute(){
   const need={};
   for(const d of DAYS){ if(S.days[d]==='out'||!S.plan[d]) continue; const m=MEALS[S.plan[d].id]; const p=S.household*(1+(S.guests[d]||0)/Math.max(1,S.household));
@@ -612,13 +629,13 @@ function compute(){
   const total=items.reduce((a,b)=>a+b.line,0), savings=items.reduce((a,b)=>a+b.save,0);
   return {items,total,savings,count:items.reduce((a,b)=>a+b.qty,0)};
 }
-function reasonFor(k){const ds=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id].needs[k]); if(ds.length) return 'For '+ds.join(', '); return staples()[k]?'Breakfast & snacks':'Added by you';}
+function reasonFor(k){const ds=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id].needs[k]); if(ds.length) return 'For '+ds.join(', '); if(staples()[k]) return 'Breakfast & snacks'; return (S.aiAdded||{})[k]?'Suggested by assistant':'Added by you';}
 function wasteAvoided(){ // estimate: flexible meals on uncertain days + skipped days without leftovers
   let v=0; for(const d of DAYS){ if(S.routine[d]==='changes'&&S.plan[d]&&MEALS[S.plan[d].id].flex) v+=2.5; if(S.days[d]==='out') v+=1.5; } return v; }
 
 /* ================= change log with undo ================= */
 let logId=0;
-const snap=()=>JSON.parse(JSON.stringify({days:S.days,guests:S.guests,plan:S.plan,adjust:S.adjust,exclude:S.exclude,diet:S.diet,budget:S.budget,goal:S.goal,household:S.household}));
+const snap=()=>JSON.parse(JSON.stringify({days:S.days,guests:S.guests,plan:S.plan,adjust:S.adjust,exclude:S.exclude,diet:S.diet,budget:S.budget,goal:S.goal,household:S.household,noBreakfast:!!S.noBreakfast,aiAdded:S.aiAdded||{}}));
 function restore(x){Object.assign(S,JSON.parse(JSON.stringify(x)));}
 function change(text,why,fn,source){
   const before=snap(), t0=compute().total; fn(); buildPlan(); const t1=compute().total;
@@ -626,23 +643,34 @@ function change(text,why,fn,source){
 }
 function undo(id){const e=S.log.find(x=>x.id===id); if(!e) return; restore(e.before); S.log=S.log.filter(x=>x.id!==id); buildPlan(); renderApp(); logEv('undo',{text:e.text}); toast('Change reversed');}
 
-/* ================= AI assistant ================= */
-const EXAMPLES=['Dinner with friends on Thursday','I\'m away this weekend','Vegetarian this week please','Keep it under €40','My sister visits on Wednesday, cook for two','More protein, I train Mon/Wed/Fri','No fish this week'];
+/* ================= AI assistant (conversation) ================= */
+const EXAMPLES=['Only chicken and rice this week','Dinner with friends on Thursday','I\'m away this weekend','Vegetarian this week please','Keep it under €40','My sister visits on Wednesday, cook for two','No fish this week'];
+const CHAT=[]; let aiBusy=false;
 function aiContext(){
+  const home=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]);
   return {week:DAYS.map(d=>({day:d,status:S.days[d]==='out'?'out':(S.guests[d]?'home +'+S.guests[d]+' guests':'home'),usuallyChanges:S.routine[d]==='changes',meal:S.plan[d]?S.plan[d].id:null})),
-    goal:S.goal,diet:S.diet,budget:S.budget,household:S.household,excludedItems:S.exclude,
-    meals:Object.fromEntries(Object.entries(MEALS).map(([id,m])=>[id,{name:m.name,vegetarian:m.veg,protein:m.protein,kcal:m.kcal,shelfStable:!!m.flex,ingredients:Object.keys(m.needs)}])),
-    items:Object.fromEntries(Object.entries(CATALOG).map(([k,c])=>[k,c.name]))};
+    goal:S.goal,diet:S.diet,budget:S.budget,household:S.household,excludedItems:S.exclude,breakfast:S.noBreakfast?'removed':'kept (oats, bananas, skyr)',
+    avgDinner:home.length?{kcal:Math.round(home.reduce((a,d)=>a+MEALS[S.plan[d].id].kcal,0)/home.length),protein:Math.round(home.reduce((a,d)=>a+MEALS[S.plan[d].id].protein,0)/home.length)}:null,
+    meals:Object.fromEntries(Object.entries(MEALS).map(([id,m])=>[id,{name:m.name,vegetarian:m.veg,protein:m.protein,kcal:m.kcal,shelfStable:!!m.flex,ingredients:m.needs}])),
+    items:Object.fromEntries(Object.entries(CATALOG).map(([k,c])=>[k,c.name+' ('+c.size+')']))};
 }
-const AI_INSTRUCTIONS=`You are the assistant inside JUST ENOUGH, a grocery app that builds a weekly supermarket basket for a user in Vienna.
-The user writes, in English or German, what is different about their coming week. Translate that into changes to the plan.
-Return ONLY JSON with this shape:
-{"days":{"Mon":"home|out|guests"},"guests":{"Wed":1},"diet":"None|Vegetarian|null","budget":number|null,"goal":"money|healthy|waste|muscle|lose|null","meals":{"Tue":"meal_id"},"add":[{"item":"item_key","qty":1}],"remove":["item_key"],"exclude":["item_key"],"message":"..."}
-Rules: Only include fields that change. Use only day keys Mon..Sun, meal ids and item keys from the context. "out" means the user does not eat at home that day. "guests" means extra people for that dinner; also set guests count = total people mentioned minus the household size (e.g. "cook for two" with household 1 = 1 guest). "exclude" removes an ingredient from all meals for the week (e.g. no fish -> salmon). Budget is a weekly euro amount.
-"message": 1-3 short friendly sentences in the user's language explaining exactly what you changed and why. If the request is unrelated to groceries or meals, change nothing and say briefly what you can help with. Never invent prices.`;
-async function askGemini(text){
-  const body={systemInstruction:{parts:[{text:AI_INSTRUCTIONS}]},contents:[{role:'user',parts:[{text:'Context:\n'+JSON.stringify(aiContext())+'\n\nUser message:\n'+text}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:800}};
-  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),20000);
+const AI_INSTRUCTIONS=`You are the friendly assistant inside JUST ENOUGH, a grocery app that builds a weekly supermarket basket (BILLA, Vienna) from planned dinners plus breakfast staples.
+You chat with the user in English or German; always answer in the user's language. Each turn return ONLY JSON:
+{"message":"...","options":["..."],"changes":{"days":{"Mon":"home|out|guests"},"guests":{"Wed":1},"diet":"None|Vegetarian","budget":40,"goal":"money|healthy|waste|muscle|lose","meals":{"Mon":"meal_id"},"customMeals":[{"id":"custom_short_name","name":"Display name in the user's language","ingredients":{"item_key":0.5},"kcal":650,"protein":50,"vegetarian":false}],"add":[{"item":"item_key","qty":1}],"remove":["item_key"],"exclude":["item_key"],"breakfast":"keep|remove"}}
+Omit fields that do not change; "changes" may be {}.
+Conversation rules:
+1. Simple, clear requests (a day out, guests, budget, no fish, vegetarian): apply directly, explain in 1-2 sentences, options [].
+2. Drastic or ambiguous requests (e.g. "only chicken and rice all week", "nur Nudeln", one meal every day): FIRST ask ONE short clarifying question and change nothing yet: plain or with additions (name 3-4 concrete catalogue items, e.g. bell peppers, broccoli, zucchini, carrots), and whether breakfast/snacks should stay. Give 3-5 short answer options. Never more than 2 clarifying questions in a row.
+3. When you apply such a change: create a customMeal with realistic quantities (unit = share of ONE catalogue pack per person per dinner; realistic portions: about 180-200 g meat, 75-90 g dry rice or pasta, 100-150 g of each vegetable. Examples: chicken 400 g pack -> 0.5, rice 1 kg -> 0.08, peppers 500 g -> 0.25, carrots 1 kg -> 0.12, broccoli 500 g -> 0.3), assign it in "meals" to EVERY day whose status is not out, and set "breakfast" as the user wished. Message: confirm briefly what you set (1-2 sentences). Do NOT add a nutrition analysis yourself, the app adds it. options [].
+4. If the user declines your suggestion: reply with ONE short sentence, changes {}, options []. Do not suggest anything again in this conversation.
+5. If the user accepts a suggestion from the previous assistant message (see "suggested items" in the history): add exactly those items (re-send the customMeal with the same id, the extra ingredients and an updated name such as "Chicken & rice with peppers and carrots", and assign it again in "meals"; use "add" only for fruit or snacks), confirm in one sentence, options [].
+6. Use only day keys Mon..Sun, meal ids and item keys from the context. "out" = not eating at home. guests = extra people beyond the household ("cook for two" with household 1 = 1). "exclude" removes an ingredient from all meals. Budget = weekly euros. Never invent prices.
+7. Off-topic: change nothing and say briefly what you can help with.
+Keep messages short: max 4 sentences, no markdown.`;
+async function askGemini(){
+  const hist=CHAT.slice(-10); const contents=hist.map((m,i)=>({role:m.role,parts:[{text:i===hist.length-1?'Context:\n'+JSON.stringify(aiContext())+'\n\nReply language: '+userLang()+' (message, options and meal names in this language)\n\nUser message:\n'+m.text:m.text}]}));
+  const body={systemInstruction:{parts:[{text:AI_INSTRUCTIONS}]},contents,generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:1400}};
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),25000);
   const r=await fetch(CONFIG.SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({stage:'ai',body}),signal:ctrl.signal});
   clearTimeout(to);
   if(!r.ok) throw new Error('AI '+r.status);
@@ -652,7 +680,7 @@ async function askGemini(text){
 }
 const DAY_RX={Mon:/\b(mon(day)?|montag|mo)\b/i,Tue:/\b(tue(s|sday)?|dienstag|di)\b/i,Wed:/\b(wed(nesday)?|mittwoch|mi)\b/i,Thu:/\b(thu(rs|rsday)?|donnerstag|do)\b/i,Fri:/\b(fri(day)?|freitag|fr)\b/i,Sat:/\b(sat(urday)?|samstag|sa)\b/i,Sun:/\b(sun(day)?|sonntag|so)\b/i};
 function rulesInterpret(text){
-  const t=text.toLowerCase(); const out={days:{},guests:{},message:''}; const msgs=[];
+  const t=text.toLowerCase(); const out={days:{},guests:{}}; const msgs=[];
   const mentioned=DAYS.filter(d=>DAY_RX[d].test(text));
   const weekend=/weekend|wochenende/.test(t);
   const isOut=/(out|restaurant|dinner with|essen gehen|auswärts|away|weg|verreist|not home|nicht zuhause|party|date|business trip|dienstreise)/.test(t);
@@ -663,52 +691,85 @@ function rulesInterpret(text){
   if(/(vegetarian|vegetarisch|veggie|no meat|kein fleisch|vegan)/.test(t)){out.diet='Vegetarian';msgs.push('Switched to vegetarian meals.');}
   if(/(no fish|kein fisch|keinen fisch)/.test(t)){out.exclude=['salmon'];msgs.push('Removed fish from this week.');}
   const bm=t.match(/(?:€|eur|euro)\s*(\d{2,3})|(\d{2,3})\s*(?:€|eur|euro)/); if(bm){out.budget=+(bm[1]||bm[2]);msgs.push(`Set your budget to €${out.budget}.`);}
-  if(/(protein|muscle|gym|train|muskel)/.test(t)){out.goal='muscle';msgs.push('Prioritised high-protein meals and added extra skyr.');}
-  if(/(cheap|save money|sparen|günstig|billig)/.test(t)&&!bm){out.goal='money';msgs.push('Switched to the cheapest meals that still fit.');}
-  out.message=msgs.length?msgs.join(' '):'I couldn\'t map that to a change. Try mentioning a day (e.g. "out on Friday"), guests, a diet, or a budget.';
-  return out;
+  if(/(protein|muscle|gym|train|muskel)/.test(t)){out.goal='muscle';msgs.push('Prioritised high-protein meals.');}
+  return {changes:out,options:[],message:msgs.length?msgs.join(' '):'The AI is not reachable right now. In offline mode I understand days out, guests, vegetarian, no fish and budgets.'};
 }
 function applyAI(r,source,userText){
-  const clean={days:{},guests:{},meals:{},add:[],remove:[],exclude:[]};
-  for(const [d,v] of Object.entries(r.days||{})) if(DAYS.includes(d)&&['home','out','guests'].includes(v)) clean.days[d]=v;
-  for(const [d,v] of Object.entries(r.guests||{})) if(DAYS.includes(d)) clean.guests[d]=Math.max(0,Math.min(6,+v||0));
-  for(const [d,v] of Object.entries(r.meals||{})) if(DAYS.includes(d)&&MEALS[v]) clean.meals[d]=v;
-  (r.add||[]).forEach(a=>{if(a&&CATALOG[a.item]) clean.add.push({item:a.item,qty:Math.max(1,Math.min(5,+a.qty||1))});});
-  (r.remove||[]).forEach(k=>{if(CATALOG[k]) clean.remove.push(k);});
-  (r.exclude||[]).forEach(k=>{if(CATALOG[k]) clean.exclude.push(k);});
-  const diet=['None','Vegetarian'].includes(r.diet)?r.diet:null;
-  const budget=(typeof r.budget==='number'&&r.budget>=15&&r.budget<=400)?Math.round(r.budget):null;
-  const goal=GOALS[r.goal]?r.goal:null;
-  const hasChange=Object.keys(clean.days).length||Object.keys(clean.meals).length||clean.add.length||clean.remove.length||clean.exclude.length||diet||budget||goal||Object.keys(clean.guests).length;
+  const ch=r.changes||r; S.aiAdded=S.aiAdded||{};
+  const clean={days:{},guests:{},meals:{},add:[],remove:[],exclude:[],custom:[]};
+  (Array.isArray(ch.customMeals)?ch.customMeals:[]).slice(0,3).forEach(cm=>{
+    if(!cm||!cm.ingredients) return; const id='custom_'+String(cm.id||cm.name||'meal').toLowerCase().replace(/^custom_/,'').replace(/[^a-z0-9]+/g,'_').slice(0,30);
+    const needs={}; for(const [k,v] of Object.entries(cm.ingredients)) if(CATALOG[k]) needs[k]=Math.max(0.05,Math.min(3,+v||0.3));
+    if(!Object.keys(needs).length) return;
+    clean.custom.push({id,meal:{name:String(cm.name||'Custom meal').slice(0,60),fav:'',veg:!!cm.vegetarian,protein:Math.round(+cm.protein||40),kcal:Math.round(+cm.kcal||600),min:20,needs,custom:true}});
+  });
+  const customIds=clean.custom.map(c=>c.id); window.__lastCustom=clean.custom.length?clean.custom[0].id:null;
+  for(const [d,v] of Object.entries(ch.days||{})) if(DAYS.includes(d)&&['home','out','guests'].includes(v)) clean.days[d]=v;
+  for(const [d,v] of Object.entries(ch.guests||{})) if(DAYS.includes(d)) clean.guests[d]=Math.max(0,Math.min(6,+v||0));
+  for(const [d,v0] of Object.entries(ch.meals||{})){ if(!DAYS.includes(d)) continue; let v=String(v0); if(!MEALS[v]&&!customIds.includes(v)){const alt='custom_'+v.toLowerCase().replace(/^custom_/,'').replace(/[^a-z0-9]+/g,'_').slice(0,30); if(customIds.includes(alt)||MEALS[alt]) v=alt; else continue;} clean.meals[d]=v; }
+  // a custom meal that was defined but not assigned (e.g. updated recipe) replaces itself where already planned
+  (Array.isArray(ch.add)?ch.add:[]).forEach(a=>{if(a&&CATALOG[a.item]) clean.add.push({item:a.item,qty:Math.max(1,Math.min(5,+a.qty||1))});});
+  (Array.isArray(ch.remove)?ch.remove:[]).forEach(k=>{if(CATALOG[k]) clean.remove.push(k);});
+  (Array.isArray(ch.exclude)?ch.exclude:[]).forEach(k=>{if(CATALOG[k]) clean.exclude.push(k);});
+  const diet=['None','Vegetarian'].includes(ch.diet)?ch.diet:null;
+  const budget=(typeof ch.budget==='number'&&ch.budget>=15&&ch.budget<=400)?Math.round(ch.budget):null;
+  const goal=GOALS[ch.goal]?ch.goal:null;
+  const bf=ch.breakfast==='remove'?true:ch.breakfast==='keep'?false:null;
+  const hasChange=clean.custom.length||Object.keys(clean.days).length||Object.keys(clean.meals).length||clean.add.length||clean.remove.length||clean.exclude.length||diet||budget||goal||Object.keys(clean.guests).length||bf!==null;
   if(hasChange){
-    change(r.message?r.message.split(/(?<=[.!?])\s/)[0].slice(0,90):'Updated your week','You wrote: "'+userText.slice(0,80)+(userText.length>80?'…':'')+'"',()=>{
+    const first=(r.message||'Updated your week').split(/(?<=[.!?])\s/)[0].slice(0,90);
+    change(first,'You wrote: "'+userText.slice(0,80)+(userText.length>80?'…':'')+'"',()=>{
+      clean.custom.forEach(c=>{MEALS[c.id]=c.meal;});
       for(const [d,v] of Object.entries(clean.days)){ if(v==='out'){S.days[d]='out';delete S.guests[d];} else if(v==='guests'){delete S.days[d];S.guests[d]=clean.guests[d]||1;} else {delete S.days[d];delete S.guests[d];} }
       for(const [d,n] of Object.entries(clean.guests)){ if(!clean.days[d]&&n>0){delete S.days[d];S.guests[d]=n;} }
+      if(diet){S.diet=diet; DAYS.forEach(d=>{if(S.plan[d]&&!MEALS[S.plan[d].id]?.custom)S.plan[d].locked=false;});}
+      if(goal){S.goal=goal; DAYS.forEach(d=>{if(S.plan[d]&&!MEALS[S.plan[d].id]?.custom)S.plan[d].locked=false;});}
+      if(clean.exclude.length) DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});
       for(const [d,id] of Object.entries(clean.meals)){S.plan[d]={id,locked:true};}
-      clean.add.forEach(a=>S.adjust[a.item]=(S.adjust[a.item]||0)+a.qty);
+      clean.add.forEach(a=>{S.adjust[a.item]=(S.adjust[a.item]||0)+a.qty; S.aiAdded[a.item]=true;});
       clean.remove.forEach(k=>S.adjust[k]=(S.adjust[k]||0)-9);
       clean.exclude.forEach(k=>{if(!S.exclude.includes(k))S.exclude.push(k);});
-      if(diet){S.diet=diet; DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});}
       if(budget){S.budget=budget;S.budgetLock=true;}
-      if(goal){S.goal=goal; DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});}
-      if(clean.exclude.length) DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});
+      if(bf!==null) S.noBreakfast=bf;
     },source);
   }
-  // budget enforcement: if over budget, swap expensive meals for cheaper ones
-  if(S.budgetLock){ let guard=0; while(compute().total>S.budget&&guard++<7){ const d=DAYS.filter(x=>S.days[x]!=='out'&&S.plan[x]).sort((a,b)=>mealCost(S.plan[b].id)-mealCost(S.plan[a].id))[0]; if(!d) break; const cheap=Object.keys(MEALS).filter(allowed).sort((a,b)=>mealCost(a)-mealCost(b)).find(id=>mealCost(id)<mealCost(S.plan[d].id)); if(!cheap) break; S.plan[d]={id:cheap,locked:true}; } renderApp(); }
-  return hasChange;
+  if(S.budgetLock){ let guard=0; while(compute().total>S.budget&&guard++<7){ const d=DAYS.filter(x=>S.days[x]!=='out'&&S.plan[x]&&!MEALS[S.plan[x].id].custom).sort((a,b)=>mealCost(S.plan[b].id)-mealCost(S.plan[a].id))[0]; if(!d) break; const cheap=Object.keys(MEALS).filter(id=>allowed(id)&&!MEALS[id].custom).sort((a,b)=>mealCost(a)-mealCost(b)).find(id=>mealCost(id)<mealCost(S.plan[d].id)); if(!cheap) break; S.plan[d]={id:cheap,locked:true}; } renderApp(); }
+  return !!hasChange;
+}
+function gramsOf(k,share){const m=String(CATALOG[k].size).match(/([\d.,]+)\s*(kg|g|ml|l)\b/i); if(!m) return null; let v=parseFloat(m[1].replace(',','.')); if(/^(kg|l)$/i.test(m[2])) v*=1000; return Math.round(v*share);}
+function userLang(){const t=CHAT.filter(m=>m.role==='user').map(m=>m.text).join(' ').toLowerCase(); return /[äöüß]|\b(ich|nur|mit|und|die|der|das|woche|bitte|nicht|kein|keine|soll|möchte|will|ja|nein|essen|frühstück)\b/.test(t)?'German':'English';}
+async function askNutrition(mealId,userText){
+  const m=MEALS[mealId]; if(!m) return null; const L=userLang(); const de=L==='German';
+  const ingr=Object.entries(m.needs).map(([k,v])=>{const g=gramsOf(k,v);return (de?CATALOG[k].q:CATALOG[k].name)+(g?' ~'+g+' g':'');});
+  const cand=['peppers','broccoli','carrots','zucchini','spinach','tomatoes','cucumber','oranges','apples','berries','nuts','yogurt','milk','beans','frozenveg','lettuce'].filter(k=>!m.needs[k]).map(k=>k+' = '+(de?CATALOG[k].q:CATALOG[k].name));
+  const body={systemInstruction:{parts:[{text:'You are a nutrition helper in a grocery app. Write ONLY in '+L+'. Return ONLY JSON {"message":"...","options":["..."],"suggest":["item_key"]}. message: max 3 sentences, no markdown: approx kcal and protein of ONE dinner based exactly on the listed ingredients and amounts; then name 1-3 nutrients that are realistically low given THESE ingredients (never claim vegetables are missing if vegetables are listed); then, ONLY if something relevant is really missing, ask whether to add 2-3 items chosen from the candidate list (use the names exactly as given in the candidate list; never show keys). suggest = those item keys. options = '+(de?'["Ja","Nein"]':'["Yes","No"]')+'. If the meal is already balanced, do not ask anything: say it looks balanced, suggest [], options [].'}]},
+    contents:[{role:'user',parts:[{text:'Dinner every day this week: '+m.name+'\nIngredients per portion: '+ingr.join(', ')+'\nBreakfast: '+(S.noBreakfast?'none':'oats, bananas, skyr')+'\nCandidate items: '+cand.join('; ')}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:600}};
+  const r=await fetch(CONFIG.SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({stage:'ai',body})});
+  const j=await r.json(); if(j.error) return null;
+  const t=(j.candidates?.[0]?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+  const o=JSON.parse(t.replace(/^```json|```$/g,'').trim()); o.suggest=(o.suggest||[]).filter(k=>CATALOG[k]); return o;
+}
+function renderChat(typing){
+  const el=$('#chat');
+  el.innerHTML=CHAT.map((m,i)=>m.role==='user'?`<div class="bub u">${esc(m.text)}</div>`:
+    `<div class="bub a"><div class="who">JUST ENOUGH assistant${m.source==='rules'?' · offline mode':' · AI'}</div>${esc(m.display)}${i===CHAT.length-1&&!typing&&m.options&&m.options.length?`<div class="opt-row">${m.options.map(o=>`<button data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div>`).join('')
+    +(typing?'<div class="bub a"><span class="typing"><i></i><i></i><i></i></span></div>':'');
+  el.scrollTop=el.scrollHeight;
 }
 async function sendAI(text){
-  text=text.trim(); if(!text) return;
-  const reply=$('#aiReply'); reply.classList.add('show'); $('#aiWho').textContent='JUST ENOUGH assistant'; $('#aiMsg').innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
-  $('#aiSend').disabled=true; const t0=Date.now(); let res,source='ai';
-  try{ if(!CONFIG.SHEET_URL) throw new Error('offline'); res=await askGemini(text); }
+  text=String(text||'').trim(); if(!text||aiBusy) return; aiBusy=true;
+  CHAT.push({role:'user',text}); renderChat(true); $('#aiText').value=''; $('#aiSend').disabled=true;
+  const t0=Date.now(); let res,source='ai';
+  try{ if(!CONFIG.SHEET_URL) throw new Error('offline'); try{ res=await askGemini(); }catch(e1){ await new Promise(r=>setTimeout(r,1200)); res=await askGemini(); } }
   catch(e){ source='rules'; res=rulesInterpret(text); }
-  const changed=applyAI(res,source,text);
-  $('#aiMsg').textContent=res.message||'Done.';
-  $('#aiWho').textContent=source==='ai'?'JUST ENOUGH assistant · AI':'JUST ENOUGH assistant · offline mode';
-  $('#aiSend').disabled=false; $('#aiText').value='';
-  session.ai.push({text,source,changed,reply:(res.message||'').slice(0,300),ms:Date.now()-t0}); logEv('ai',{source,changed}); persist();
+  let changed=false; try{ changed=applyAI(res,source,text); }catch(e){ console.error(e); }
+  let msg=res.message||'Done.'; let opts=(Array.isArray(res.options)?res.options:[]).slice(0,5).map(o=>String(o).slice(0,70)); let sugNote='';
+  const prevModel=CHAT.filter(m=>m.role==='model').slice(-1)[0]; const answeringSuggestion=!!(prevModel&&prevModel.suggested);
+  if(source==='ai'&&changed&&window.__lastCustom&&!answeringSuggestion){ try{ const nut=await askNutrition(window.__lastCustom,text); if(nut&&nut.message){ msg=msg+'\n\n'+nut.message; opts=(nut.options||[]).slice(0,3).map(String); if(nut.suggest&&nut.suggest.length) sugNote=' [suggested items: '+nut.suggest.join(', ')+' for meal id '+window.__lastCustom+']'; } }catch(e){} }
+  CHAT.push({role:'model',text:msg+(opts.length?' [options offered: '+opts.join(' | ')+']':'')+sugNote,display:msg,options:opts,source,suggested:!!sugNote});
+  renderChat(false); $('#aiSend').disabled=false; aiBusy=false;
+  session.ai.push({text,source,changed,reply:msg.slice(0,400),options:opts.join(' | '),ms:Date.now()-t0}); logEv('ai',{source,changed}); persist();
 }
 
 /* ================= rendering ================= */
@@ -811,6 +872,7 @@ $('#obNext').addEventListener('click',()=>{
 $('#aiEx').innerHTML=EXAMPLES.map(x=>`<button>${x}</button>`).join('');
 $('#aiEx').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){$('#aiText').value=b.textContent;$('#aiText').focus();}});
 $('#aiSend').addEventListener('click',()=>sendAI($('#aiText').value));
+$('#chat').addEventListener('click',e=>{const b=e.target.closest('[data-opt]'); if(b) sendAI(b.dataset.opt);});
 $('#aiText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI($('#aiText').value);}});
 $('#week').addEventListener('change',e=>{const s=e.target.closest('select[data-day]'); if(!s) return; const d=s.dataset.day, v=s.value;
   change(v==='out'?`${FULL[d]}: eating out`:v==='guests'?`${FULL[d]}: cooking for one more`:`${FULL[d]}: cooking at home`,v==='out'?'Ingredients only needed that day were removed':'Changed by you',()=>{ if(v==='out'){S.days[d]='out';delete S.guests[d];} else if(v==='guests'){delete S.days[d];S.guests[d]=1;} else {delete S.days[d];delete S.guests[d];} },'manual');
