@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JUST ENOUGH · Try the prototype</title>
+<meta name="description" content="JUST ENOUGH: a weekly grocery basket that adapts to your life. Student prototype, WU Vienna.">
+<meta name="theme-color" content="#163A2B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23163A2B'/%3E%3Cpath d='M8.5 20.5h23a11.5 11.5 0 0 1-23 0Z' fill='%23F4F1E8'/%3E%3Cpath d='M20 18.6c-.2-5 2.6-8.6 7.8-9.3-.2 5.2-3.2 8.6-7.8 9.3Z' fill='%23A7C39A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1E8; --paper:#FBF9F3; --card:#FEFDF9;
+  --ink:#13261D; --g9:#163A2B; --g8:#1D4835; --g7:#2B5C45; --g5:#5E8A6E; --g3:#A7C39A; --g2:#D3E0CA; --g1:#E8EEE0;
+  --line:#E2DCCD; --line2:#ECE7DA; --muted:#66756B; --muted2:#8E998F;
+  --deal:#946A22; --dealbg:#F3E9D2; --warn:#A2452F;
+  --r:18px; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+a{color:var(--g7)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:rgba(244,241,232,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+.top-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font:600 16px var(--serif);letter-spacing:.05em;white-space:nowrap}
+.steps{display:flex;gap:6px;margin-left:auto;align-items:center}
+.steps span{font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px}
+.steps i{width:22px;height:22px;border-radius:99px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600}
+.steps span.on{color:var(--ink)} .steps span.on i{background:var(--g9);border-color:var(--g9);color:#fff}
+.steps span.done i{background:var(--g2);border-color:var(--g2);color:var(--g9)}
+.steps .sep{width:14px;height:1px;background:var(--line)}
+@media (max-width:760px){.steps .lab,.steps .sep{display:none}}
+
+main{max-width:1120px;margin:0 auto;padding:32px 20px 120px}
+.screen{display:none;animation:fade .4s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.narrow{max-width:680px;margin:0 auto}
+
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--g5)}
+h1{font:500 40px/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 12px}
+h2{font:500 24px/1.2 var(--serif);letter-spacing:-.01em}
+h3{font-size:15px;font-weight:600}
+.lead{color:var(--muted);font-size:16px}
+.muted{color:var(--muted)} .small{font-size:13px}
+@media (max-width:600px){h1{font-size:31px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:99px;font-weight:600;transition:transform .15s,background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--g9);color:#F4F1E8} .btn-primary:hover:not([disabled]){background:var(--g8)}
+.btn-ghost{border:1.5px solid var(--g9);color:var(--g9)} .btn-ghost:hover{background:var(--g1)}
+.btn-soft{background:var(--g1);color:var(--g9)} .btn-soft:hover{background:var(--g2)}
+.btn-sm{height:36px;padding:0 15px;font-size:13px}
+.link{color:var(--g7);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:22px}
+.row{display:flex;align-items:center;gap:12px} .between{justify-content:space-between} .wrap{flex-wrap:wrap}
+.foot-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+
+/* welcome */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;margin-top:20px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero-card{background:var(--g9);color:#EEF1E8;border-radius:26px;padding:30px}
+.hero-card .eyebrow{color:var(--g3)}
+.hero-card li{list-style:none;display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
+.hero-card li b{color:#fff;font-weight:600;display:block}
+.hero-card li span{color:#B9C9BC}
+.num{flex:none;width:26px;height:26px;border-radius:99px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--g3)}
+.consent{display:flex;gap:12px;align-items:flex-start;margin:22px 0;padding:14px 16px;background:var(--paper);border:1px solid var(--line2);border-radius:14px;font-size:13px;color:var(--muted);cursor:pointer}
+.check{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;margin-top:1px;background:var(--card)}
+.consent.on .check{background:var(--g9);border-color:var(--g9)}
+.consent.on .check:after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* survey */
+.q{padding:20px 0;border-bottom:1px solid var(--line2)}
+.q:last-of-type{border-bottom:0}
+.q h3{margin-bottom:4px}
+.q .hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:40px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;transition:all .15s;text-align:left}
+.opt:hover{border-color:var(--g5)}
+.opt.on{background:var(--g9);border-color:var(--g9);color:#fff}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale .opt{min-width:42px;padding:8px 0;text-align:center;border-radius:12px}
+.scale-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;max-width:520px}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);resize:vertical;outline:0}
+textarea:focus,input[type=text]:focus,input[type=email]:focus{border-color:var(--g5)}
+input[type=text],input[type=email]{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);outline:0}
+.req{color:var(--warn);font-size:12px;margin-left:4px}
+
+/* summary */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:24px 0}
+.sum-card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:20px}
+.sum-card .k{font:500 28px var(--serif);letter-spacing:-.02em;margin:6px 0 4px}
+.sum-card.dark{background:var(--g9);color:#EEF1E8;border-color:var(--g9)}
+.sum-card.dark .muted{color:#B9C9BC}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.flow div{background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:14px;font-size:13px}
+.flow b{display:block;font-size:14px;margin-bottom:2px}
+
+/* onboarding */
+.ob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.goal{border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:left;background:var(--card);transition:all .15s}
+.goal:hover{border-color:var(--g5)}
+.goal b{display:block;margin-bottom:2px}
+.goal span{font-size:12px;color:var(--muted)}
+.goal.on{border-color:var(--g9);background:var(--g9);color:#fff}
+.goal.on span{color:#B9C9BC}
+.weekpick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wp{border:1.5px solid var(--line);border-radius:14px;padding:12px 2px;text-align:center;background:var(--card);transition:all .15s}
+.wp b{display:block;font-size:13px}
+.wp span{font-size:10px;color:var(--muted);display:block;margin-top:3px;line-height:1.2}
+.wp.changes{border-style:dashed;border-color:var(--g5);background:var(--g1)}
+.wp.out{background:var(--bg)} .wp.out b{color:var(--muted2)}
+@media (max-width:520px){.weekpick{grid-template-columns:repeat(4,1fr)}}
+input[type=range]{width:100%;accent-color:var(--g9)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:36px;height:36px;border-radius:99px;background:var(--g1);font-weight:600}
+.loader{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.ld{display:flex;gap:12px;align-items:center;opacity:.35;transition:opacity .3s}
+.ld.done{opacity:1}
+.ld i{width:22px;height:22px;border-radius:99px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.ld.done i{background:var(--g9);border-color:var(--g9)}
+.ld.done i:after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* app */
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px}
+.stat .lab{font-size:12px;color:var(--muted)}
+.stat .val{font:500 27px var(--serif);letter-spacing:-.02em;margin:3px 0 2px}
+.stat .sub{font-size:12px;color:var(--muted)}
+.stat.dark{background:var(--g9);border-color:var(--g9);color:#EEF1E8}
+.stat.dark .lab,.stat.dark .sub{color:#AFC2B2}
+.bar{height:6px;background:var(--line2);border-radius:99px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:var(--g7);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.stat.dark .bar{background:rgba(255,255,255,.14)} .stat.dark .bar i{background:var(--g3)}
+
+.ai{background:var(--g9);color:#EEF1E8;border-radius:22px;padding:22px;margin-bottom:18px}
+.ai h2{color:#fff;font-size:21px}
+.ai .muted{color:#B9C9BC}
+.ai-box{display:flex;gap:10px;margin-top:14px;align-items:flex-end}
+.ai-box textarea{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#fff;min-height:54px;flex:1}
+.ai-box textarea::placeholder{color:#8FA596}
+.ai-box textarea:focus{border-color:var(--g3)}
+.ai-box .btn{background:var(--g3);color:var(--g9);height:54px}
+.ai-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ai-ex button{font-size:12px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);color:#D9E4D6}
+.ai-ex button:hover{background:rgba(255,255,255,.15)}
+.ai-reply{margin-top:14px;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;font-size:14px;display:none}
+.ai-reply.show{display:block;animation:fade .4s ease}
+.ai-reply .who{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--g3);margin-bottom:4px}
+.typing{display:inline-flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:99px;background:var(--g3);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:18px}
+@media (max-width:900px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.day{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px;font-size:12px;display:flex;flex-direction:column;gap:6px;min-height:128px}
+.day.changes{border-style:dashed;border-color:var(--g3)}
+.day.out{background:transparent}
+.day .dn{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.day .ml{font:500 14px/1.25 var(--serif)}
+.day.out .ml{color:var(--muted2);text-decoration:line-through}
+.day .mt{color:var(--muted)}
+.day select{margin-top:auto;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--paper);color:var(--ink)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600;align-self:flex-start}
+.tag.deal{background:var(--dealbg);color:var(--deal)} .tag.flex{background:var(--g2);color:var(--g8)} .tag.you{background:var(--g1);color:var(--g7)} .tag.ai{background:#E4E9F6;color:#33467A}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.cat{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:18px 0 2px}
+.item{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
+.thumb{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:600 15px var(--serif);color:var(--g9);background:var(--g1)}
+.item .nm{font-weight:500}
+.item .nm a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted2)}
+.item .nm a:hover{color:var(--g7)}
+.item .meta{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.price{text-align:right;font-variant-numeric:tabular-nums}
+.price .p{font-weight:600} .price s{font-size:11px;color:var(--muted2);display:block}
+.qty{display:flex;align-items:center;gap:4px;margin-top:4px;justify-content:flex-end}
+.qty button{width:26px;height:26px;border-radius:99px;border:1px solid var(--line);font-weight:600;line-height:1}
+.qty button:hover{background:var(--g1)}
+.qty span{min-width:18px;text-align:center;font-weight:600;font-size:13px}
+.log-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.log-item:last-child{border-bottom:0}
+.log-item .why{color:var(--muted);font-size:12px;margin-top:2px}
+.delta{font-weight:600;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.delta.neg{color:var(--g7)} .delta.pos{color:var(--deal)}
+.undo{font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px;display:block;margin-left:auto;margin-top:2px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.billa-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(244,241,232,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line2);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.sticky-cta .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sticky-cta .tot{font:500 22px var(--serif)}
+
+.overlay{position:fixed;inset:0;background:rgba(19,38,29,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.open{display:flex;animation:fade .25s ease}
+.sheet{background:var(--paper);border-radius:24px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px}
+.optrow{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px;background:var(--card);text-align:left;width:100%;margin-bottom:8px}
+.optrow.on{border-color:var(--g9);box-shadow:inset 0 0 0 1px var(--g9)}
+.radio{width:18px;height:18px;border-radius:99px;border:2px solid var(--line)}
+.optrow.on .radio{border:5px solid var(--g9)}
+.sumrow{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.sumrow.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:600;font-size:16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#F4F1E8;padding:11px 18px;border-radius:99px;font-size:14px;opacity:0;transition:all .3s;z-index:60;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.proto{font-size:11px;color:var(--muted2);margin-top:30px}
+.err{color:var(--warn);font-size:13px;margin-top:10px;display:none}
+@media (max-width:600px){.ai-box{flex-direction:column;align-items:stretch}.ai-box .btn{height:46px}.ai-ex button:nth-child(n+4){display:none}.app-head{margin-bottom:16px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="12" fill="#163A2B"/>
+    <path d="M8.5 20.5h23a11.5 11.5 0 0 1-23 0Z" fill="#F4F1E8"/>
+    <path d="M12.5 25.6h15" stroke="#163A2B" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 2.4"/>
+    <path d="M20 18.6c-.2-5 2.6-8.6 7.8-9.3-.2 5.2-3.2 8.6-7.8 9.3Z" fill="#A7C39A"/>
+    <path d="M20 18.6c.1-3.6-1.8-6.1-5.4-6.7-.1 3.7 2 6.2 5.4 6.7Z" fill="#A7C39A" opacity=".7"/>
+  </symbol>
+</svg>
+
+<header class="top"><div class="top-in">
+  <div class="brand"><svg width="30" height="30"><use href="#logo"/></svg>JUST ENOUGH</div>
+  <div class="steps" id="steps"></div>
+</div></header>
+
+<main>
+<!-- 0 WELCOME -->
+<section class="screen active" id="s-welcome">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Student prototype · WU Vienna · 5–7 minutes</div>
+      <h1>Groceries that adapt to your life, not the other way around.</h1>
+      <p class="lead">We are four master's students testing an idea for weekly grocery shopping in Vienna. Help us find out if it's useful: answer a few questions, try the prototype, and tell us what you think.</p>
+      <div class="consent" id="consent" role="checkbox" aria-checked="false" tabindex="0"><span class="check"></span><span>I agree that my answers and my clicks in the prototype are saved <b>anonymously</b> for a WU university project. Please don't enter names or other personal data in text fields. Text you type into the assistant is processed by an AI model (Google Gemini).</span></div>
+      <button class="btn btn-primary" id="startBtn" disabled>Let's start</button>
+    </div>
+    <div class="hero-card">
+      <div class="eyebrow">How this works</div>
+      <ul style="margin-top:10px">
+        <li><span class="num">1</span><div><b>A few questions about your shopping</b><span>About 1 minute, before you see anything.</span></div></li>
+        <li><span class="num">2</span><div><b>The idea in 30 seconds</b><span>What JUST ENOUGH is meant to do.</span></div></li>
+        <li><span class="num">3</span><div><b>Try it</b><span>Set up your week, talk to the assistant, adjust and approve your basket.</span></div></li>
+        <li><span class="num">4</span><div><b>Your result and feedback</b><span>About 2 minutes. Honest criticism helps us most.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 1 START SURVEY -->
+<section class="screen" id="s-start">
+  <div class="narrow">
+    <div class="eyebrow">Step 1 · About your shopping</div>
+    <h1>First, how do you shop today?</h1>
+    <p class="lead">Think about the last two weeks. There are no right or wrong answers.</p>
+    <div class="card" style="margin-top:22px" id="startForm"></div>
+    <div class="err" id="startErr">Please answer the questions marked as required.</div>
+    <div class="foot-actions"><span class="muted small">Step 1 of 4</span><button class="btn btn-primary" id="startNext">Continue</button></div>
+  </div>
+</section>
+
+<!-- 2 IDEA SUMMARY -->
+<section class="screen" id="s-idea">
+  <div class="narrow" style="max-width:860px">
+    <div class="eyebrow">Step 2 · The idea in 30 seconds</div>
+    <h1>Your weekly basket, ready in two minutes.</h1>
+    <p class="lead">Grocery shopping means planning for a week you can't fully predict. Plans change, you forget what's at home, and food ends up in the bin. In Austria that's about <b>€400 of avoidable food waste per person and year</b> (Ministry of Agriculture &amp; Environment, 2026).</p>
+    <div class="flow" style="margin-top:22px">
+      <div><b>1 · Set it once</b>Your goal, a few favourite meals, and which days usually change.</div>
+      <div><b>2 · Tell it what's different</b>"Dinner out on Thursday" in plain words. The assistant adapts your week.</div>
+      <div><b>3 · Deals included</b>Current supermarket offers are used automatically.</div>
+      <div><b>4 · Approve and pick up</b>One tap. Collected via BILLA Click &amp; Collect.</div>
+    </div>
+    <div class="card" style="margin-top:16px;background:var(--paper)">
+      <h3>What's real and what's simulated in this prototype</h3>
+      <p class="muted small" style="margin-top:6px">The assistant is a real AI model. Products, prices and deals are illustrative. Product names link to the real BILLA online shop search. No real order is placed and nothing is charged.</p>
+    </div>
+    <div class="foot-actions"><span class="muted small">Step 2 of 4</span><button class="btn btn-primary" id="ideaNext">Try it</button></div>
+  </div>
+</section>
+
+<!-- 3a ONBOARDING -->
+<section class="screen" id="s-onboard">
+  <div class="narrow">
+    <div class="eyebrow">Step 3 · Set up (under a minute)</div>
+    <h1>Tell us the basics once.</h1>
+    <div class="card" style="margin-top:20px">
+      <div class="q" style="padding-top:0"><h3>What should your groceries help with?</h3><p class="hint">Pick one.</p><div class="ob-grid" id="obGoal"></div></div>
+      <div class="q"><h3>Pick a few meals you like to cook</h3><p class="hint">At least 3. We plan around these.</p><div class="opts" id="obMeals"></div></div>
+      <div class="q"><h3>Any diet?</h3><div class="opts" id="obDiet"></div></div>
+      <div class="q"><h3>What does a normal week look like?</h3><p class="hint">Tap a day to cycle: home → often changes → usually out.</p><div class="weekpick" id="obWeek"></div></div>
+      <div class="q"><div class="row between wrap"><div><h3>People eating</h3><p class="hint" style="margin:0">Including you</p></div><div class="stepper"><button id="hhM">−</button><b class="tnum" id="hhV">1</b><button id="hhP">+</button></div></div></div>
+      <div class="q" style="border-bottom:0;padding-bottom:0"><div class="row between"><h3>Weekly grocery budget</h3><b class="tnum" id="budV">€50</b></div><input type="range" id="obBudget" min="25" max="150" step="5" value="50"></div>
+    </div>
+    <div class="err" id="obErr">Please pick a goal and at least 3 meals.</div>
+    <div class="foot-actions"><span class="muted small">Step 3 of 4</span><button class="btn btn-primary" id="obNext">Build my basket</button></div>
+  </div>
+</section>
+
+<!-- 3b LOADING -->
+<section class="screen" id="s-loading">
+  <div class="narrow" style="padding-top:40px">
+    <div class="eyebrow">Step 3 · Building</div>
+    <h1>Building your first basket…</h1>
+    <div class="loader" id="loader">
+      <div class="ld"><i></i>Matching meals to your goal and favourites</div>
+      <div class="ld"><i></i>Planning flexible meals for days that often change</div>
+      <div class="ld"><i></i>Checking this week's deals</div>
+      <div class="ld"><i></i>Sizing quantities so nothing is left over</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3c APP -->
+<section class="screen" id="s-app">
+  <div class="app-head">
+    <div>
+      <div class="eyebrow" id="appEyebrow">Week 50 · 7–13 Dec</div>
+      <h1 style="margin-bottom:6px">Your basket is ready.</h1>
+      <p class="lead">Built from your routine and this week's deals. Change anything, then approve.</p>
+    </div>
+    <button class="link" id="skipApprove">Wouldn't approve it? Skip to feedback</button>
+  </div>
+
+  <div class="ai">
+    <h2>Something different this week?</h2>
+    <p class="muted small" style="margin-top:4px">Just write it like a message. Try it at least once, this is the part we most want to test.</p>
+    <div class="ai-box">
+      <textarea id="aiText" placeholder="e.g. Dinner with friends on Thursday, and I'm vegetarian this week" maxlength="400"></textarea>
+      <button class="btn" id="aiSend">Update</button>
+    </div>
+    <div class="ai-ex" id="aiEx"></div>
+    <div class="ai-reply" id="aiReply"><div class="who" id="aiWho">JUST ENOUGH assistant</div><div id="aiMsg"></div></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="week" id="week"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="row between"><h2>Your basket</h2><span class="muted small tnum" id="bCount"></span></div>
+      <p class="muted small" style="margin-top:2px">Tap a product name to find it in the real BILLA online shop. Use − / + to adjust.</p>
+      <div id="basket"></div>
+      <div class="billa-row">
+        <button class="btn btn-soft btn-sm" id="copyList">Copy shopping list</button>
+        <a class="btn btn-soft btn-sm" href="https://shop.billa.at/service/click-collect" target="_blank" rel="noopener" id="billaOpen">Open BILLA Click &amp; Collect</a>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="row between"><h2>Changes this week</h2><span class="muted small" id="logCount">0</span></div>
+        <p class="muted small" style="margin:2px 0 6px">Every change is explained and can be undone.</p>
+        <div id="log"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:6px">Your savings</h2>
+        <div id="savings"></div>
+      </div>
+    </div>
+  </div>
+  <p class="proto">Prototype by Team 3, WU Vienna. Prices and deals are illustrative. No real order is placed.</p>
+</section>
+
+<!-- 4a RESULT SUMMARY -->
+<section class="screen" id="s-result">
+  <div class="narrow" style="max-width:860px">
+    <div class="eyebrow">Step 4 · Your result</div>
+    <h1>Here's what JUST ENOUGH did for your week.</h1>
+    <p class="lead">In the real product, this basket would now be sent to BILLA Click &amp; Collect and packed by store staff for your pickup slot.</p>
+    <div class="sum-grid" id="resultCards"></div>
+    <div class="card" style="background:var(--paper)">
+      <h3>Last step: 2 minutes of feedback</h3>
+      <p class="muted small" style="margin-top:4px">Be honest. "I would never use this" is just as useful to us as "I love it".</p>
+    </div>
+    <div class="foot-actions"><button class="link" id="backToApp">Back to my basket</button><button class="btn btn-primary" id="toEnd">Give feedback</button></div>
+  </div>
+</section>
+
+<!-- 4b END SURVEY -->
+<section class="screen" id="s-end">
+  <div class="narrow">
+    <div class="eyebrow">Step 4 · Feedback</div>
+    <h1>What did you think?</h1>
+    <div class="card" style="margin-top:20px" id="endForm"></div>
+    <div class="err" id="endErr">Please answer the questions marked as required.</div>
+    <div class="foot-actions"><span class="muted small">Almost done</span><button class="btn btn-primary" id="endSubmit">Send feedback</button></div>
+  </div>
+</section>
+
+<!-- 5 THANKS -->
+<section class="screen" id="s-thanks">
+  <div class="narrow" style="text-align:left;padding-top:30px">
+    <svg width="56" height="56"><use href="#logo"/></svg>
+    <h1>Thank you!</h1>
+    <p class="lead">Your answers help us decide whether JUST ENOUGH is worth building. If you know someone who shops for an unpredictable week, feel free to share this link.</p>
+    <div class="row wrap" style="margin-top:22px"><button class="btn btn-ghost" id="shareBtn">Copy link to share</button></div>
+    <p class="muted small" id="saveState" style="margin-top:18px"></p>
+  </div>
+</section>
+</main>
+
+<div class="sticky-cta" id="cta" style="display:none"><div class="in">
+  <div><div class="muted small">Basket total</div><div class="tot tnum" id="ctaTotal">€0</div></div>
+  <button class="btn btn-primary" id="approveBtn">Approve basket</button>
+</div></div>
+
+<div class="overlay" id="checkout"><div class="sheet" id="checkoutSheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG (filled in at deployment) ================= */
+const CONFIG = {
+  // Google Apps Script web app: saves survey rows to a private Google Sheet and relays AI requests to Gemini (key stays server-side)
+  SHEET_URL: 'https://script.google.com/macros/s/AKfycbzr9WM7Rudr_lAA97Bi2QJtP5E9XOK6pBQOuTR8_BBNXFKWkQoFeO5eNVHLIGi4CbUOBw/exec',
+};
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const eur=n=>'€'+(Math.round(n*100)/100).toFixed(2).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ================= session + logging ================= */
+const session={
+  id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)),
+  startedAt:new Date().toISOString(), device:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop',
+  start:{}, onboarding:{}, ai:[], events:[], edits:0, approved:false, checkout:null, end:{}, sent:{}
+};
+function logEv(type,data){session.events.push({t:Math.round((Date.now()-T0)/1000),type,...(data||{})});persist();}
+const T0=Date.now();
+function persist(){try{localStorage.setItem('je_mvp_'+session.id,JSON.stringify(session))}catch(e){}}
+async function send(stage){
+  persist();
+  if(!CONFIG.SHEET_URL) return false;
+  const b=compute();
+  const payload={stage,sessionId:session.id,startedAt:session.startedAt,device:session.device,secondsInSession:Math.round((Date.now()-T0)/1000),
+    start:session.start,onboarding:session.onboarding,aiInputs:session.ai,events:session.events,manualEdits:session.edits,
+    approved:session.approved,checkout:session.checkout,basketTotal:Math.round(b.total*100)/100,basketItems:b.items.map(i=>i.name+' x'+i.qty).join('; '),
+    dealSavings:Math.round(b.savings*100)/100,end:session.end};
+  try{await fetch(CONFIG.SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});session.sent[stage]=true;return true;}catch(e){return false;}
+}
+
+/* ================= steps / navigation ================= */
+const STEP_OF={welcome:0,start:1,idea:2,onboard:3,loading:3,app:3,result:4,end:4,thanks:5};
+const STEP_LABELS=['About you','The idea','Try it','Feedback'];
+function renderSteps(cur){
+  $('#steps').innerHTML=STEP_LABELS.map((l,i)=>{const n=i+1;const cls=cur===n?'on':cur>n?'done':'';return (i?'<span class="sep"></span>':'')+`<span class="${cls}"><i>${cur>n?'✓':n}</i><span class="lab">${l}</span></span>`;}).join('');
+}
+function go(name){
+  $$('.screen').forEach(s=>s.classList.toggle('active',s.id==='s-'+name));
+  renderSteps(STEP_OF[name]);
+  $('#cta').style.display=name==='app'?'block':'none';
+  window.scrollTo({top:0});
+  logEv('screen',{name});
+}
+
+/* ================= survey engine ================= */
+function renderForm(el,questions,store){
+  el.innerHTML=questions.map(q=>{
+    let body='';
+    if(q.type==='single'||q.type==='multi') body=`<div class="opts">${q.options.map(o=>`<button class="opt" data-q="${q.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    if(q.type==='scale') body=`<div class="scale">${Array.from({length:q.max-q.min+1},(_,i)=>q.min+i).map(v=>`<button class="opt" data-q="${q.id}" data-v="${v}">${v}</button>`).join('')}</div><div class="scale-l"><span>${q.left}</span><span>${q.right}</span></div>`;
+    if(q.type==='text') body=`<textarea data-qt="${q.id}" maxlength="600" placeholder="${esc(q.placeholder||'')}"></textarea>`;
+    if(q.type==='email') body=`<input type="email" data-qt="${q.id}" placeholder="${esc(q.placeholder||'')}">`;
+    return `<div class="q"><h3>${q.label}${q.required?'<span class="req">required</span>':''}</h3>${q.hint?`<p class="hint">${q.hint}</p>`:'<div style="height:10px"></div>'}${body}</div>`;
+  }).join('');
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('.opt'); if(!b) return;
+    const q=questions.find(x=>x.id===b.dataset.q); const v=b.dataset.v;
+    if(q.type==='multi'){ store[q.id]=store[q.id]||[]; const i=store[q.id].indexOf(v); i>=0?store[q.id].splice(i,1):store[q.id].push(v); b.classList.toggle('on'); }
+    else { store[q.id]=q.type==='scale'?+v:v; el.querySelectorAll(`.opt[data-q="${q.id}"]`).forEach(x=>x.classList.toggle('on',x===b)); }
+  });
+  el.addEventListener('input',e=>{const t=e.target.closest('[data-qt]'); if(t) store[t.dataset.qt]=t.value.slice(0,600);});
+}
+function validate(questions,store){return questions.filter(q=>q.required).every(q=>{const v=store[q.id];return Array.isArray(v)?v.length>0:v!==undefined&&v!=='';});}
+
+const START_Q=[
+  {id:'age',label:'How old are you?',type:'single',required:true,options:['Under 20','20–24','25–29','30–34','35–44','45+']},
+  {id:'living',label:'Who do you live with?',type:'single',required:true,options:['Alone','With partner','Shared flat','Family with kids','With parents']},
+  {id:'occupation',label:'What do you mainly do?',type:'single',required:true,options:['Student','Working student','Full-time job','Part-time job','Other']},
+  {id:'shopping_style',label:'How did you buy groceries last week?',type:'single',required:true,options:['Several small trips','One big shop','Mix of both','Mostly delivery / online','Someone else shops']},
+  {id:'trips',label:'How many times did you go grocery shopping last week?',type:'single',required:true,options:['0','1','2–3','4–5','6+']},
+  {id:'waste',label:'In the last 2 weeks, did you throw away food you had bought?',type:'single',required:true,options:['No','Yes, a little','Yes, quite a lot']},
+  {id:'waste_what',label:'If yes, what mostly?',type:'multi',hint:'Pick all that apply.',options:['Bread','Fruit & vegetables','Dairy','Meat & fish','Leftovers / cooked food','Other']},
+  {id:'plans_change',label:'How often do your evening plans change at short notice?',type:'single',required:true,options:['Rarely','About once a week','2–3 times a week','Almost every day']},
+  {id:'planning',label:'How do you plan your meals?',type:'single',required:true,options:['I don\'t plan','Roughly in my head','A shopping list','A detailed weekly plan']},
+  {id:'spend',label:'Roughly how much do you spend on groceries per week?',type:'single',required:true,options:['Under €30','€30–50','€50–80','€80–120','Over €120']},
+  {id:'tools',label:'Which of these have you used in the last 3 months?',type:'multi',hint:'Pick all that apply.',options:['None','Supermarket app (BILLA, SPAR …)','Click & Collect','Delivery (foodora, Gurkerl, Wolt …)','Meal kit (HelloFresh …)','Recipe or meal-planning app','ChatGPT or another AI for food','Too Good To Go']},
+  {id:'annoyance',label:'What annoys you most about grocery shopping?',type:'text',hint:'Optional.',placeholder:'e.g. I never know what I need when I\'m in the store'},
+];
+const END_Q=[
+  {id:'approve',label:'Would you have approved the basket you ended up with?',type:'single',required:true,options:['Yes, as it was','Yes, after a few changes','Only after many changes','No']},
+  {id:'fit',label:'How well did the basket fit your real week?',type:'scale',required:true,min:1,max:5,left:'Not at all',right:'Perfectly'},
+  {id:'ai_useful',label:'How useful was writing to the assistant?',type:'scale',required:true,min:1,max:5,left:'Useless',right:'Very useful'},
+  {id:'pickup',label:'Would you collect a basket like this via Click & Collect?',type:'single',required:true,options:['Yes, every week','Sometimes','Only if delivered','No, I prefer the store']},
+  {id:'wtp',label:'What would you pay per month for JUST ENOUGH?',type:'single',required:true,options:['Nothing, only if free','€1–2','€2.99','€3.99','€5 or more']},
+  {id:'best',label:'What was most valuable to you?',type:'multi',required:true,hint:'Pick up to three.',options:['Automatic basket','Flexible meals for changing days','Writing changes in my own words','Deals included','Seeing my savings','Less food waste','Nothing really']},
+  {id:'trust',label:'How much would you trust an app to decide your weekly groceries?',type:'scale',required:true,min:1,max:5,left:'Not at all',right:'Completely'},
+  {id:'recommend',label:'How likely would you recommend JUST ENOUGH to a friend?',type:'scale',required:true,min:0,max:10,left:'Not likely',right:'Very likely'},
+  {id:'missing',label:'What was missing, confusing, or annoying?',type:'text',hint:'Optional, but very valuable.',placeholder:'Anything that would stop you from using it'},
+  {id:'concierge',label:'Would you try JUST ENOUGH for one real week? We would build your basket and you collect it at BILLA (you only pay your groceries).',type:'single',required:true,options:['Yes','Maybe','No']},
+  {id:'contact',label:'If yes or maybe: how can we reach you?',type:'email',hint:'Optional. Only used to contact you about the test week, then deleted.',placeholder:'your@email.com'},
+];
+
+/* ================= catalogue & meals ================= */
+const CATALOG={
+  chicken:{name:'Chicken breast',size:'400 g',price:5.99,deal:4.49,cat:'Protein',q:'Hühnerbrust'},
+  salmon:{name:'Salmon fillets',size:'2 × 125 g',price:6.99,cat:'Protein',q:'Lachsfilet'},
+  turkey:{name:'Turkey breast slices',size:'150 g',price:2.99,cat:'Protein',q:'Putenbrust Aufschnitt'},
+  eggs:{name:'Free-range eggs',size:'10 pcs',price:3.29,cat:'Protein',q:'Freilandeier'},
+  tofu:{name:'Organic tofu',size:'400 g',price:2.79,deal:2.09,cat:'Protein',q:'Tofu'},
+  skyr:{name:'Skyr natural',size:'450 g',price:1.79,deal:1.29,cat:'Dairy',q:'Skyr'},
+  yogurt:{name:'Greek yogurt',size:'500 g',price:1.99,cat:'Dairy',q:'Griechisches Joghurt'},
+  parmesan:{name:'Parmesan',size:'100 g',price:3.49,cat:'Dairy',q:'Parmesan'},
+  feta:{name:'Feta',size:'200 g',price:2.49,cat:'Dairy',q:'Feta'},
+  rice:{name:'Basmati rice',size:'1 kg',price:2.49,cat:'Pantry',q:'Basmati Reis'},
+  pasta:{name:'Wholegrain pasta',size:'500 g',price:1.29,deal:0.99,cat:'Pantry',q:'Vollkorn Nudeln'},
+  passata:{name:'Tomato passata',size:'500 g',price:1.19,cat:'Pantry',q:'Passata'},
+  chickpeas:{name:'Chickpeas',size:'400 g can',price:0.99,cat:'Pantry',q:'Kichererbsen'},
+  kidney:{name:'Kidney beans',size:'400 g can',price:0.99,cat:'Pantry',q:'Kidneybohnen'},
+  corn:{name:'Sweet corn',size:'300 g can',price:1.19,cat:'Pantry',q:'Mais Dose'},
+  lentils:{name:'Red lentils',size:'500 g',price:1.99,cat:'Pantry',q:'Rote Linsen'},
+  coconut:{name:'Coconut milk',size:'400 ml',price:1.59,cat:'Pantry',q:'Kokosmilch'},
+  curry:{name:'Red curry paste',size:'110 g',price:2.49,cat:'Pantry',q:'Currypaste'},
+  soy:{name:'Soy sauce',size:'150 ml',price:1.99,cat:'Pantry',q:'Sojasauce'},
+  oats:{name:'Oat flakes',size:'500 g',price:1.49,cat:'Pantry',q:'Haferflocken'},
+  wraps:{name:'Wholegrain wraps',size:'6 pcs',price:1.89,cat:'Bakery',q:'Wraps'},
+  bread:{name:'Sourdough bread',size:'500 g',price:2.49,cat:'Bakery',q:'Sauerteigbrot'},
+  broccoli:{name:'Broccoli',size:'500 g',price:1.79,cat:'Produce',q:'Brokkoli'},
+  spinach:{name:'Baby spinach',size:'125 g',price:1.29,cat:'Produce',q:'Babyspinat'},
+  potatoes:{name:'Potatoes',size:'1 kg',price:1.99,cat:'Produce',q:'Erdäpfel'},
+  beans:{name:'Green beans',size:'400 g',price:2.29,deal:1.69,cat:'Produce',q:'Fisolen'},
+  lettuce:{name:'Romaine lettuce',size:'1 head',price:1.29,cat:'Produce',q:'Römersalat'},
+  cucumber:{name:'Cucumber',size:'1 pc',price:0.79,cat:'Produce',q:'Gurke'},
+  tomatoes:{name:'Cherry tomatoes',size:'250 g',price:1.99,cat:'Produce',q:'Cherrytomaten'},
+  bananas:{name:'Bananas',size:'1 kg',price:1.69,cat:'Produce',q:'Bananen'},
+  apples:{name:'Apples',size:'1 kg',price:2.29,cat:'Produce',q:'Äpfel'},
+  frozenveg:{name:'Frozen veg mix',size:'750 g',price:2.19,deal:1.59,cat:'Frozen',q:'Tiefkühl Gemüse'},
+};
+const CAT_ORDER=['Produce','Protein','Dairy','Bakery','Pantry','Frozen'];
+const MEALS={
+  chicken_bowl:{name:'Chicken & rice bowl',fav:'Chicken & rice',veg:false,protein:52,kcal:640,min:20,needs:{chicken:.5,rice:.15,broccoli:.5}},
+  tomato_pasta:{name:'Spinach tomato pasta',fav:'Pasta',veg:true,protein:26,kcal:610,min:15,needs:{pasta:.5,passata:.5,spinach:.5,parmesan:.3}},
+  lentil_bolo:{name:'Lentil bolognese',fav:'Pasta',veg:true,flex:true,protein:31,kcal:620,min:20,needs:{lentils:.4,pasta:.5,passata:.5}},
+  salmon_pot:{name:'Salmon & potatoes',fav:'Fish',veg:false,protein:44,kcal:680,min:25,needs:{salmon:.5,potatoes:.4,beans:.5}},
+  chicken_wraps:{name:'Chicken wraps',fav:'Wraps',veg:false,protein:48,kcal:590,min:10,needs:{chicken:.5,wraps:.5,lettuce:.5,yogurt:.3}},
+  veggie_wraps:{name:'Feta & veggie wraps',fav:'Wraps',veg:true,protein:24,kcal:560,min:10,needs:{wraps:.5,feta:.5,lettuce:.5,cucumber:.5}},
+  curry:{name:'Chickpea coconut curry',fav:'Curry',veg:true,flex:true,protein:22,kcal:620,min:20,needs:{chickpeas:1,coconut:1,curry:.3,rice:.15,frozenveg:.5}},
+  omelette:{name:'Spinach omelette',fav:'Eggs',veg:true,protein:34,kcal:560,min:12,needs:{eggs:.4,spinach:.5,bread:.3}},
+  stirfry:{name:'Tofu stir-fry',fav:'Stir-fry',veg:true,protein:32,kcal:590,min:15,needs:{tofu:1,frozenveg:.5,rice:.15,soy:.2}},
+  chili:{name:'Bean chili',fav:'Chili',veg:true,flex:true,protein:24,kcal:600,min:20,needs:{kidney:1,corn:1,passata:.5,rice:.15}},
+  greek_salad:{name:'Greek salad & bread',fav:'Salads',veg:true,protein:20,kcal:520,min:10,needs:{feta:.5,cucumber:1,tomatoes:.5,bread:.3}},
+  turkey_sandwich:{name:'Turkey sandwiches',fav:'Sandwiches',veg:false,protein:38,kcal:520,min:5,needs:{bread:.4,turkey:1,lettuce:.5}},
+};
+const FAV_OPTIONS=['Chicken & rice','Pasta','Curry','Eggs','Fish','Wraps','Stir-fry','Chili','Salads','Sandwiches'];
+const GOALS={
+  money:{label:'Save money',sub:'Cheapest basket that works'},
+  healthy:{label:'Eat healthier',sub:'More veg, less processed'},
+  waste:{label:'Waste less',sub:'Only what I really use'},
+  muscle:{label:'Build muscle',sub:'High-protein meals'},
+  lose:{label:'Lose weight',sub:'Lighter, filling meals'},
+};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FULL={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+const DATES={Mon:'7 Dec',Tue:'8 Dec',Wed:'9 Dec',Thu:'10 Dec',Fri:'11 Dec',Sat:'12 Dec',Sun:'13 Dec'};
+
+/* ================= app state ================= */
+const S={goal:null,favs:[],diet:'None',routine:{Mon:'home',Tue:'home',Wed:'home',Thu:'changes',Fri:'changes',Sat:'changes',Sun:'home'},
+  household:1,budget:50,days:{},guests:{},plan:{},adjust:{},exclude:[],log:[]};
+function mealCost(id){const m=MEALS[id];return Object.entries(m.needs).reduce((a,[k,v])=>{const c=CATALOG[k];return a+(c.deal||c.price)*v;},0);}
+function allowed(id){const m=MEALS[id]; if(S.diet!=='None'&&!m.veg) return false; if(S.exclude.some(k=>m.needs[k])) return false; return true;}
+function scoreMeal(id,day){
+  const m=MEALS[id]; let s=0;
+  if(S.favs.includes(m.fav)) s+=6;
+  if(S.routine[day]==='changes') s+=m.flex?7:-3;
+  if(S.goal==='muscle') s+=m.protein/8;
+  if(S.goal==='lose') s+=(700-m.kcal)/40;
+  if(S.goal==='money') s+=(4-mealCost(id))*1.5;
+  if(S.goal==='healthy') s+=(m.veg?2:0)+(m.needs.spinach||m.needs.broccoli||m.needs.beans||m.needs.frozenveg?2:0);
+  if(S.goal==='waste') s+=m.flex?3:0;
+  if(['Mon','Tue','Wed','Thu'].includes(day)) s+=(30-m.min)/10;
+  return s;
+}
+function buildPlan(){
+  const used={};
+  for(const d of DAYS){
+    if(S.plan[d]&&S.plan[d].locked&&allowed(S.plan[d].id)) {used[S.plan[d].id]=(used[S.plan[d].id]||0)+1;continue;}
+    const cands=Object.keys(MEALS).filter(allowed).map(id=>({id,s:scoreMeal(id,d)-(used[id]||0)*9})).sort((a,b)=>b.s-a.s);
+    const pick=cands[0]?cands[0].id:'curry'; used[pick]=(used[pick]||0)+1; S.plan[d]={id:pick};
+  }
+}
+function staples(){const s={oats:1,bananas:1}; s.skyr=S.goal==='muscle'?3:2; if(S.goal==='healthy')s.apples=1; if(S.diet!=='None'&&S.goal==='muscle')s.tofu=1; return s;}
+function compute(){
+  const need={};
+  for(const d of DAYS){ if(S.days[d]==='out'||!S.plan[d]) continue; const m=MEALS[S.plan[d].id]; const p=S.household*(1+(S.guests[d]||0)/Math.max(1,S.household));
+    for(const k in m.needs) need[k]=(need[k]||0)+m.needs[k]*p; }
+  const st=staples(); for(const k in st) need[k]=(need[k]||0)+st[k]*Math.max(1,S.household*0.75);
+  const keys=new Set([...Object.keys(need),...Object.keys(S.adjust)]); const items=[];
+  for(const k of keys){ if(!CATALOG[k]) continue; let q=Math.ceil(Math.max(0,(need[k]||0))-1e-9); q=Math.max(0,q+(S.adjust[k]||0)); if(q<=0) continue;
+    const c=CATALOG[k]; const unit=c.deal||c.price; items.push({k,...c,qty:q,unit,line:unit*q,save:c.deal?(c.price-c.deal)*q:0,orig:c.price*q,reason:reasonFor(k)}); }
+  const total=items.reduce((a,b)=>a+b.line,0), savings=items.reduce((a,b)=>a+b.save,0);
+  return {items,total,savings,count:items.reduce((a,b)=>a+b.qty,0)};
+}
+function reasonFor(k){const ds=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id].needs[k]); if(ds.length) return 'For '+ds.join(', '); return staples()[k]?'Breakfast & snacks':'Added by you';}
+function wasteAvoided(){ // estimate: flexible meals on uncertain days + skipped days without leftovers
+  let v=0; for(const d of DAYS){ if(S.routine[d]==='changes'&&S.plan[d]&&MEALS[S.plan[d].id].flex) v+=2.5; if(S.days[d]==='out') v+=1.5; } return v; }
+
+/* ================= change log with undo ================= */
+let logId=0;
+const snap=()=>JSON.parse(JSON.stringify({days:S.days,guests:S.guests,plan:S.plan,adjust:S.adjust,exclude:S.exclude,diet:S.diet,budget:S.budget,goal:S.goal,household:S.household}));
+function restore(x){Object.assign(S,JSON.parse(JSON.stringify(x)));}
+function change(text,why,fn,source){
+  const before=snap(), t0=compute().total; fn(); buildPlan(); const t1=compute().total;
+  S.log.unshift({id:++logId,text,why,delta:t1-t0,before,source}); renderApp();
+}
+function undo(id){const e=S.log.find(x=>x.id===id); if(!e) return; restore(e.before); S.log=S.log.filter(x=>x.id!==id); buildPlan(); renderApp(); logEv('undo',{text:e.text}); toast('Change reversed');}
+
+/* ================= AI assistant ================= */
+const EXAMPLES=['Dinner with friends on Thursday','I\'m away this weekend','Vegetarian this week please','Keep it under €40','My sister visits on Wednesday, cook for two','More protein, I train Mon/Wed/Fri','No fish this week'];
+function aiContext(){
+  return {week:DAYS.map(d=>({day:d,status:S.days[d]==='out'?'out':(S.guests[d]?'home +'+S.guests[d]+' guests':'home'),usuallyChanges:S.routine[d]==='changes',meal:S.plan[d]?S.plan[d].id:null})),
+    goal:S.goal,diet:S.diet,budget:S.budget,household:S.household,excludedItems:S.exclude,
+    meals:Object.fromEntries(Object.entries(MEALS).map(([id,m])=>[id,{name:m.name,vegetarian:m.veg,protein:m.protein,kcal:m.kcal,shelfStable:!!m.flex,ingredients:Object.keys(m.needs)}])),
+    items:Object.fromEntries(Object.entries(CATALOG).map(([k,c])=>[k,c.name]))};
+}
+const AI_INSTRUCTIONS=`You are the assistant inside JUST ENOUGH, a grocery app that builds a weekly supermarket basket for a user in Vienna.
+The user writes, in English or German, what is different about their coming week. Translate that into changes to the plan.
+Return ONLY JSON with this shape:
+{"days":{"Mon":"home|out|guests"},"guests":{"Wed":1},"diet":"None|Vegetarian|null","budget":number|null,"goal":"money|healthy|waste|muscle|lose|null","meals":{"Tue":"meal_id"},"add":[{"item":"item_key","qty":1}],"remove":["item_key"],"exclude":["item_key"],"message":"..."}
+Rules: Only include fields that change. Use only day keys Mon..Sun, meal ids and item keys from the context. "out" means the user does not eat at home that day. "guests" means extra people for that dinner; also set guests count. "exclude" removes an ingredient from all meals for the week (e.g. no fish -> salmon). Budget is a weekly euro amount.
+"message": 1-3 short friendly sentences in the user's language explaining exactly what you changed and why. If the request is unrelated to groceries or meals, change nothing and say briefly what you can help with. Never invent prices.`;
+async function askGemini(text){
+  const body={systemInstruction:{parts:[{text:AI_INSTRUCTIONS}]},contents:[{role:'user',parts:[{text:'Context:\n'+JSON.stringify(aiContext())+'\n\nUser message:\n'+text}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:800}};
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),20000);
+  const r=await fetch(CONFIG.SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({stage:'ai',body}),signal:ctrl.signal});
+  clearTimeout(to);
+  if(!r.ok) throw new Error('AI '+r.status);
+  const j=await r.json(); if(j.error) throw new Error('AI unavailable');
+  const t=(j.candidates?.[0]?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
+  return JSON.parse(t.replace(/^```json|```$/g,'').trim());
+}
+const DAY_RX={Mon:/\b(mon(day)?|montag|mo)\b/i,Tue:/\b(tue(s|sday)?|dienstag|di)\b/i,Wed:/\b(wed(nesday)?|mittwoch|mi)\b/i,Thu:/\b(thu(rs|rsday)?|donnerstag|do)\b/i,Fri:/\b(fri(day)?|freitag|fr)\b/i,Sat:/\b(sat(urday)?|samstag|sa)\b/i,Sun:/\b(sun(day)?|sonntag|so)\b/i};
+function rulesInterpret(text){
+  const t=text.toLowerCase(); const out={days:{},guests:{},message:''}; const msgs=[];
+  const mentioned=DAYS.filter(d=>DAY_RX[d].test(text));
+  const weekend=/weekend|wochenende/.test(t);
+  const isOut=/(out|restaurant|dinner with|essen gehen|auswärts|away|weg|verreist|not home|nicht zuhause|party|date|business trip|dienstreise)/.test(t);
+  const isGuest=/(guest|visit|cook for|friends over|besuch|gäste|kommt vorbei|for two|für zwei)/.test(t);
+  let targets=[...mentioned]; if(weekend) targets=[...new Set([...targets,'Sat','Sun'])];
+  if(targets.length&&isGuest){ targets.forEach(d=>{out.days[d]='guests';out.guests[d]=1;}); msgs.push(`Cooking for an extra person on ${targets.map(d=>FULL[d]).join(', ')}.`); }
+  else if(targets.length&&isOut){ targets.forEach(d=>out.days[d]='out'); msgs.push(`Removed dinner on ${targets.map(d=>FULL[d]).join(', ')}, so nothing fresh is left over.`); }
+  if(/(vegetarian|vegetarisch|veggie|no meat|kein fleisch|vegan)/.test(t)){out.diet='Vegetarian';msgs.push('Switched to vegetarian meals.');}
+  if(/(no fish|kein fisch|keinen fisch)/.test(t)){out.exclude=['salmon'];msgs.push('Removed fish from this week.');}
+  const bm=t.match(/(?:€|eur|euro)\s*(\d{2,3})|(\d{2,3})\s*(?:€|eur|euro)/); if(bm){out.budget=+(bm[1]||bm[2]);msgs.push(`Set your budget to €${out.budget}.`);}
+  if(/(protein|muscle|gym|train|muskel)/.test(t)){out.goal='muscle';msgs.push('Prioritised high-protein meals and added extra skyr.');}
+  if(/(cheap|save money|sparen|günstig|billig)/.test(t)&&!bm){out.goal='money';msgs.push('Switched to the cheapest meals that still fit.');}
+  out.message=msgs.length?msgs.join(' '):'I couldn\'t map that to a change. Try mentioning a day (e.g. "out on Friday"), guests, a diet, or a budget.';
+  return out;
+}
+function applyAI(r,source,userText){
+  const clean={days:{},guests:{},meals:{},add:[],remove:[],exclude:[]};
+  for(const [d,v] of Object.entries(r.days||{})) if(DAYS.includes(d)&&['home','out','guests'].includes(v)) clean.days[d]=v;
+  for(const [d,v] of Object.entries(r.guests||{})) if(DAYS.includes(d)) clean.guests[d]=Math.max(0,Math.min(6,+v||0));
+  for(const [d,v] of Object.entries(r.meals||{})) if(DAYS.includes(d)&&MEALS[v]) clean.meals[d]=v;
+  (r.add||[]).forEach(a=>{if(a&&CATALOG[a.item]) clean.add.push({item:a.item,qty:Math.max(1,Math.min(5,+a.qty||1))});});
+  (r.remove||[]).forEach(k=>{if(CATALOG[k]) clean.remove.push(k);});
+  (r.exclude||[]).forEach(k=>{if(CATALOG[k]) clean.exclude.push(k);});
+  const diet=['None','Vegetarian'].includes(r.diet)?r.diet:null;
+  const budget=(typeof r.budget==='number'&&r.budget>=15&&r.budget<=400)?Math.round(r.budget):null;
+  const goal=GOALS[r.goal]?r.goal:null;
+  const hasChange=Object.keys(clean.days).length||Object.keys(clean.meals).length||clean.add.length||clean.remove.length||clean.exclude.length||diet||budget||goal||Object.keys(clean.guests).length;
+  if(hasChange){
+    change(r.message?r.message.split(/(?<=[.!?])\s/)[0].slice(0,90):'Updated your week','You wrote: "'+userText.slice(0,80)+(userText.length>80?'…':'')+'"',()=>{
+      for(const [d,v] of Object.entries(clean.days)){ if(v==='out'){S.days[d]='out';delete S.guests[d];} else if(v==='guests'){delete S.days[d];S.guests[d]=clean.guests[d]||1;} else {delete S.days[d];delete S.guests[d];} }
+      for(const [d,n] of Object.entries(clean.guests)){ if(!clean.days[d]&&n>0){delete S.days[d];S.guests[d]=n;} }
+      for(const [d,id] of Object.entries(clean.meals)){S.plan[d]={id,locked:true};}
+      clean.add.forEach(a=>S.adjust[a.item]=(S.adjust[a.item]||0)+a.qty);
+      clean.remove.forEach(k=>S.adjust[k]=(S.adjust[k]||0)-9);
+      clean.exclude.forEach(k=>{if(!S.exclude.includes(k))S.exclude.push(k);});
+      if(diet){S.diet=diet; DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});}
+      if(budget){S.budget=budget;S.budgetLock=true;}
+      if(goal){S.goal=goal; DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});}
+      if(clean.exclude.length) DAYS.forEach(d=>{if(S.plan[d])S.plan[d].locked=false;});
+    },source);
+  }
+  // budget enforcement: if over budget, swap expensive meals for cheaper ones
+  if(S.budgetLock){ let guard=0; while(compute().total>S.budget&&guard++<7){ const d=DAYS.filter(x=>S.days[x]!=='out'&&S.plan[x]).sort((a,b)=>mealCost(S.plan[b].id)-mealCost(S.plan[a].id))[0]; if(!d) break; const cheap=Object.keys(MEALS).filter(allowed).sort((a,b)=>mealCost(a)-mealCost(b)).find(id=>mealCost(id)<mealCost(S.plan[d].id)); if(!cheap) break; S.plan[d]={id:cheap,locked:true}; } renderApp(); }
+  return hasChange;
+}
+async function sendAI(text){
+  text=text.trim(); if(!text) return;
+  const reply=$('#aiReply'); reply.classList.add('show'); $('#aiWho').textContent='JUST ENOUGH assistant'; $('#aiMsg').innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  $('#aiSend').disabled=true; const t0=Date.now(); let res,source='ai';
+  try{ if(!CONFIG.SHEET_URL) throw new Error('offline'); res=await askGemini(text); }
+  catch(e){ source='rules'; res=rulesInterpret(text); }
+  const changed=applyAI(res,source,text);
+  $('#aiMsg').textContent=res.message||'Done.';
+  $('#aiWho').textContent=source==='ai'?'JUST ENOUGH assistant · AI':'JUST ENOUGH assistant · offline mode';
+  $('#aiSend').disabled=false; $('#aiText').value='';
+  session.ai.push({text,source,changed,reply:(res.message||'').slice(0,300),ms:Date.now()-t0}); logEv('ai',{source,changed}); persist();
+}
+
+/* ================= rendering ================= */
+function renderApp(){
+  const b=compute(); const pct=Math.min(100,b.total/S.budget*100);
+  const homeDays=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]); const prot=homeDays.length?Math.round(homeDays.reduce((a,d)=>a+MEALS[S.plan[d].id].protein,0)/homeDays.length):0;
+  const flexN=DAYS.filter(d=>S.days[d]!=='out'&&S.plan[d]&&MEALS[S.plan[d].id].flex).length;
+  $('#stats').innerHTML=`
+    <div class="stat dark"><div class="lab">Basket total</div><div class="val tnum">${eur(b.total)}</div><div class="sub">${b.total<=S.budget?eur(S.budget-b.total)+' under your '+eur(S.budget)+' budget':'Over budget by '+eur(b.total-S.budget)}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="stat"><div class="lab">Saved with deals</div><div class="val tnum">${eur(b.savings)}</div><div class="sub">${b.items.filter(i=>i.save).length} deals applied automatically</div></div>
+    <div class="stat"><div class="lab">Dinners at home</div><div class="val tnum">${homeDays.length} of 7</div><div class="sub">${flexN} flexible meal${flexN===1?' that keeps':'s that keep'} if plans change</div></div>
+    <div class="stat"><div class="lab">Goal: ${S.goal?GOALS[S.goal].label:'–'}</div><div class="val tnum">${prot} g</div><div class="sub">average protein per dinner${S.diet!=='None'?' · '+S.diet:''}</div></div>`;
+  $('#week').innerHTML=DAYS.map(d=>{const st=S.days[d]==='out'?'out':(S.guests[d]?'guests':'home'); const m=S.plan[d]?MEALS[S.plan[d].id]:null; const chg=S.routine[d]==='changes';
+    return `<div class="day ${chg?'changes':''} ${st==='out'?'out':''}"><div class="dn">${d}<span class="muted" style="font-weight:400">${DATES[d]}</span></div>
+      ${st!=='out'&&m&&m.flex?'<span class="tag flex">Flex meal</span>':''}${st==='guests'?`<span class="tag you">+${S.guests[d]} guest${S.guests[d]>1?'s':''}</span>`:''}
+      <div class="ml">${st==='out'?'Eating out':m?m.name:''}</div>${st!=='out'&&m?`<div class="mt">${m.min} min · ${m.protein} g protein</div>`:''}
+      <select data-day="${d}" aria-label="${FULL[d]} status"><option value="home" ${st==='home'?'selected':''}>Home</option><option value="guests" ${st==='guests'?'selected':''}>+1 guest</option><option value="out" ${st==='out'?'selected':''}>Out</option></select></div>`;}).join('');
+  const groups={}; b.items.forEach(i=>(groups[i.cat]=groups[i.cat]||[]).push(i));
+  $('#basket').innerHTML=CAT_ORDER.filter(c=>groups[c]).map(c=>`<div class="cat">${c}</div>`+groups[c].map(i=>`
+    <div class="item"><div class="thumb">${i.name[0]}</div>
+      <div><div class="nm"><a href="https://shop.billa.at/suche/${encodeURIComponent(i.q)}" target="_blank" rel="noopener" data-billa="${i.k}">${i.name}</a> <span class="muted small">· ${i.size}</span></div>
+      <div class="meta"><span>${i.reason}</span>${i.deal?`<span class="tag deal">BILLA deal −${Math.round((1-i.deal/i.price)*100)}%</span>`:''}${S.adjust[i.k]?'<span class="tag you">Changed</span>':''}</div></div>
+      <div class="price"><div class="p">${eur(i.line)}</div>${i.save?`<s>${eur(i.orig)}</s>`:''}<div class="qty"><button data-dec="${i.k}" aria-label="less">−</button><span>${i.qty}</span><button data-inc="${i.k}" aria-label="more">+</button></div></div>
+    </div>`).join('')).join('');
+  $('#bCount').textContent=`${b.count} items · ${b.items.length} products`;
+  $('#logCount').textContent=S.log.length;
+  $('#log').innerHTML=S.log.length?S.log.map(e=>`<div class="log-item"><div><div>${esc(e.text)} ${e.source==='ai'?'<span class="tag ai">AI</span>':''}</div><div class="why">${esc(e.why||'')}</div></div>
+    <div><div class="delta ${e.delta<-0.005?'neg':e.delta>0.005?'pos':''}">${Math.abs(e.delta)<0.005?'±€0':(e.delta<0?'−':'+')+eur(Math.abs(e.delta))}</div><button class="undo" data-undo="${e.id}">Undo</button></div></div>`).join(''):'<div class="empty">No changes yet. Write to the assistant above or change a day.</div>';
+  const wa=wasteAvoided();
+  $('#savings').innerHTML=`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line2)"><span>Deals this week</span><b class="tnum">${eur(b.savings)}</b></div>
+    <div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line2)"><span>Food waste avoided <span class="muted small">(estimate)</span></span><b class="tnum">${eur(wa)}</b></div>
+    <div class="row between" style="padding:8px 0"><span><b>Total this week</b></span><b class="tnum">${eur(b.savings+wa)}</b></div>
+    <p class="muted small" style="margin-top:6px">In the real app this adds up over the month, so you can see if JUST ENOUGH pays for itself.</p>`;
+  $('#ctaTotal').textContent=eur(b.total);
+}
+
+/* ================= checkout ================= */
+const STORES=[{n:'BILLA',a:'Josefstädter Straße',d:'Click & Collect counter'},{n:'BILLA',a:'Mariahilfer Straße',d:'Click & Collect counter'},{n:'BILLA PLUS',a:'Westbahnhof',d:'Click & Collect counter'}];
+const SLOTS=['Sat 5 Dec, 10–12','Sat 5 Dec, 14–16','Mon 7 Dec, 17–19'];
+let co={store:0,slot:0};
+function renderCheckout(){
+  const b=compute(); const fee=b.total>=89?0:1;
+  $('#checkoutSheet').innerHTML=`<div class="row between"><div class="eyebrow">Approve basket</div><button class="link" data-co="close">Close</button></div>
+    <h2 style="margin:8px 0 6px">Where should it be ready?</h2><p class="muted small" style="margin-bottom:14px">Store staff pack your order. You collect it at the counter. (Demo: no real order is placed.)</p>
+    ${STORES.map((s,i)=>`<button class="optrow ${co.store===i?'on':''}" data-store="${i}"><span class="radio"></span><span><b>${s.n} · ${s.a}</b><br><span class="muted small">${s.d}</span></span><span></span></button>`).join('')}
+    <h3 style="margin:16px 0 8px">Pickup slot</h3><div class="opts">${SLOTS.map((s,i)=>`<button class="opt ${co.slot===i?'on':''}" data-slot="${i}">${s}</button>`).join('')}</div>
+    <div style="margin-top:16px"><div class="sumrow"><span>Groceries (${b.count} items)</span><span>${eur(b.total+b.savings)}</span></div>
+      <div class="sumrow" style="color:var(--g7)"><span>Deals applied</span><span>−${eur(b.savings)}</span></div>
+      <div class="sumrow"><span>BILLA Click &amp; Collect fee</span><span>${fee?eur(fee):'free'}</span></div>
+      <div class="sumrow total"><span>Total</span><span>${eur(b.total+fee)}</span></div></div>
+    <div class="foot-actions" style="margin-top:18px"><span class="muted small">You can still change it until 3 h before pickup.</span><button class="btn btn-primary" data-co="confirm">Approve</button></div>`;
+}
+
+/* ================= result summary ================= */
+function renderResult(){
+  const b=compute(); const wa=wasteAvoided(); const aiN=session.ai.length;
+  $('#resultCards').innerHTML=`
+    <div class="sum-card dark"><div class="muted small">Your basket</div><div class="k tnum">${eur(b.total)}</div><div class="muted small">${b.count} items · budget ${eur(S.budget)}</div></div>
+    <div class="sum-card"><div class="muted small">Saved this week</div><div class="k tnum">${eur(b.savings+wa)}</div><div class="muted small">${eur(b.savings)} deals + ${eur(wa)} waste avoided (est.)</div></div>
+    <div class="sum-card"><div class="muted small">Your input</div><div class="k tnum">${aiN} message${aiN===1?'':'s'}</div><div class="muted small">${session.edits} manual edit${session.edits===1?'':'s'} · ${S.log.length} change${S.log.length===1?'':'s'} in total</div></div>
+    <div class="sum-card"><div class="muted small">Pickup</div><div class="k" style="font-size:20px">${session.checkout?session.checkout.slot:'Not approved'}</div><div class="muted small">${session.checkout?session.checkout.store:'You skipped the approval'}</div></div>`;
+}
+
+/* ================= wiring ================= */
+renderSteps(0);
+$('#consent').addEventListener('click',()=>{const c=$('#consent');c.classList.toggle('on');c.setAttribute('aria-checked',c.classList.contains('on'));$('#startBtn').disabled=!c.classList.contains('on');});
+$('#startBtn').addEventListener('click',()=>{session.consent=true;logEv('consent');go('start');});
+renderForm($('#startForm'),START_Q,session.start);
+renderForm($('#endForm'),END_Q,session.end);
+$('#startNext').addEventListener('click',()=>{ if(!validate(START_Q,session.start)){$('#startErr').style.display='block';return;} $('#startErr').style.display='none'; send('start'); go('idea'); });
+$('#ideaNext').addEventListener('click',()=>{renderOnboard();go('onboard');});
+
+function renderOnboard(){
+  $('#obGoal').innerHTML=Object.entries(GOALS).map(([k,g])=>`<button class="goal ${S.goal===k?'on':''}" data-goal="${k}"><b>${g.label}</b><span>${g.sub}</span></button>`).join('');
+  $('#obMeals').innerHTML=FAV_OPTIONS.map(f=>`<button class="opt ${S.favs.includes(f)?'on':''}" data-fav="${f}">${f}</button>`).join('');
+  $('#obDiet').innerHTML=['None','Vegetarian'].map(f=>`<button class="opt ${S.diet===f?'on':''}" data-diet="${f}">${f==='None'?'No restrictions':f}</button>`).join('');
+  const lab={home:'Usually home',changes:'Often changes',out:'Usually out'};
+  $('#obWeek').innerHTML=DAYS.map(d=>`<button class="wp ${S.routine[d]}" data-wp="${d}"><b>${d}</b><span>${lab[S.routine[d]]}</span></button>`).join('');
+  $('#hhV').textContent=S.household; $('#budV').textContent='€'+S.budget;
+}
+$('#s-onboard').addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.goal) S.goal=t.dataset.goal;
+  if(t.dataset.fav){const f=t.dataset.fav; S.favs=S.favs.includes(f)?S.favs.filter(x=>x!==f):[...S.favs,f];}
+  if(t.dataset.diet) S.diet=t.dataset.diet;
+  if(t.dataset.wp){const c=['home','changes','out'];S.routine[t.dataset.wp]=c[(c.indexOf(S.routine[t.dataset.wp])+1)%3];}
+  if(t.id==='hhM') S.household=Math.max(1,S.household-1);
+  if(t.id==='hhP') S.household=Math.min(6,S.household+1);
+  if(t.id!=='obNext') renderOnboard();
+});
+$('#obBudget').addEventListener('input',e=>{S.budget=+e.target.value;$('#budV').textContent='€'+S.budget;});
+$('#obNext').addEventListener('click',()=>{
+  if(!S.goal||S.favs.length<3){$('#obErr').style.display='block';return;} $('#obErr').style.display='none';
+  session.onboarding={goal:S.goal,favs:S.favs,diet:S.diet,routine:{...S.routine},household:S.household,budget:S.budget};
+  DAYS.forEach(d=>{if(S.routine[d]==='out')S.days[d]='out';});
+  buildPlan(); go('loading');
+  const lds=$$('.ld'); lds.forEach((l,i)=>setTimeout(()=>l.classList.add('done'),400+i*550));
+  setTimeout(()=>{renderApp();go('app');},400+lds.length*550+400);
+});
+$('#aiEx').innerHTML=EXAMPLES.map(x=>`<button>${x}</button>`).join('');
+$('#aiEx').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){$('#aiText').value=b.textContent;$('#aiText').focus();}});
+$('#aiSend').addEventListener('click',()=>sendAI($('#aiText').value));
+$('#aiText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI($('#aiText').value);}});
+$('#week').addEventListener('change',e=>{const s=e.target.closest('select[data-day]'); if(!s) return; const d=s.dataset.day, v=s.value;
+  change(v==='out'?`${FULL[d]}: eating out`:v==='guests'?`${FULL[d]}: cooking for one more`:`${FULL[d]}: cooking at home`,v==='out'?'Ingredients only needed that day were removed':'Changed by you',()=>{ if(v==='out'){S.days[d]='out';delete S.guests[d];} else if(v==='guests'){delete S.days[d];S.guests[d]=1;} else {delete S.days[d];delete S.guests[d];} },'manual');
+  session.edits++; logEv('day',{d,v});});
+$('#basket').addEventListener('click',e=>{const b=e.target.closest('[data-inc],[data-dec]'); if(b){const k=b.dataset.inc||b.dataset.dec; S.adjust[k]=(S.adjust[k]||0)+(b.dataset.inc?1:-1); if(!S.adjust[k])delete S.adjust[k]; session.edits++; logEv('qty',{k,dir:b.dataset.inc?'+':'-'}); renderApp(); return;}
+  const a=e.target.closest('[data-billa]'); if(a) logEv('billa_link',{k:a.dataset.billa});});
+$('#log').addEventListener('click',e=>{const b=e.target.closest('[data-undo]'); if(b) undo(+b.dataset.undo);});
+$('#copyList').addEventListener('click',async()=>{const b=compute(); const txt=b.items.map(i=>`${i.qty}× ${i.name} (${i.size})`).join('\n'); try{await navigator.clipboard.writeText(txt);toast('Shopping list copied');}catch(e){toast('Copy not available here');} logEv('copy_list');});
+$('#billaOpen').addEventListener('click',()=>logEv('billa_open'));
+$('#approveBtn').addEventListener('click',()=>{renderCheckout();$('#checkout').classList.add('open');logEv('checkout_open');});
+$('#checkoutSheet').addEventListener('click',e=>{const t=e.target.closest('[data-store],[data-slot],[data-co]'); if(!t) return;
+  if(t.dataset.store) co.store=+t.dataset.store; if(t.dataset.slot) co.slot=+t.dataset.slot;
+  if(t.dataset.co==='close'){$('#checkout').classList.remove('open');return;}
+  if(t.dataset.co==='confirm'){session.approved=true;session.checkout={store:STORES[co.store].n+' '+STORES[co.store].a,slot:SLOTS[co.slot]};logEv('approved');$('#checkout').classList.remove('open');renderResult();go('result');return;}
+  renderCheckout();});
+$('#backToApp').addEventListener('click',()=>go('app'));
+$('#skipApprove').addEventListener('click',()=>{logEv('skip_approve');renderResult();go('result');});
+$('#toEnd').addEventListener('click',()=>go('end'));
+$('#endSubmit').addEventListener('click',async()=>{ if(!validate(END_Q,session.end)){$('#endErr').style.display='block';return;} $('#endErr').style.display='none';
+  $('#endSubmit').disabled=true; $('#endSubmit').textContent='Sending…'; const ok=await send('final'); go('thanks');
+  $('#saveState').textContent=ok?'Your answers were saved anonymously.':'Saved on this device. (Response sheet not connected in this preview.)'; });
+$('#shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied');}catch(e){toast(location.href);}});
+// skip link for testers who don't want to approve
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#checkout').classList.remove('open');});
+</script>
+</body>
+</html>
