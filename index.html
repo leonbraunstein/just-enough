@@ -224,6 +224,7 @@ input[type=range]{width:100%;accent-color:var(--g9)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .proto{font-size:11px;color:var(--muted2);margin-top:30px}
 .err{color:var(--warn);font-size:13px;margin-top:10px;display:none}
+.demo-badge{position:fixed;left:16px;bottom:96px;z-index:70;background:#946A22;color:#fff;font-size:12px;font-weight:600;padding:7px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 @media (max-width:600px){.ai-box{flex-direction:column;align-items:stretch}.ai-box .btn{height:46px}.ai-ex button:nth-child(n+4){display:none}.app-head{margin-bottom:16px}}
 
 /* in-app navigation (restored from first prototype) */
@@ -639,6 +640,7 @@ const T0=Date.now();
 function persist(){try{localStorage.setItem('je_mvp_'+session.id,JSON.stringify(session))}catch(e){}}
 async function send(stage){
   persist();
+  if(window.DEMO) return false;
   if(!CONFIG.SHEET_URL) return false;
   const b=compute();
   const payload={stage,sessionId:session.id,startedAt:session.startedAt,device:session.device,secondsInSession:Math.round((Date.now()-T0)/1000),
@@ -1181,10 +1183,22 @@ $('#skipApprove').addEventListener('click',()=>{logEv('skip_approve');renderResu
 $('#toEnd').addEventListener('click',()=>go('end'));
 $('#endSubmit').addEventListener('click',async()=>{ if(!validate(END_Q,session.end)){$('#endErr').style.display='block';return;} $('#endErr').style.display='none';
   $('#endSubmit').disabled=true; $('#endSubmit').textContent='Sending…'; const ok=await send('final'); go('thanks');
-  $('#saveState').textContent=ok?'Your answers were saved anonymously.':'Saved on this device. (Response sheet not connected in this preview.)'; });
+  $('#saveState').textContent=window.DEMO?'Owner demo: nothing was saved.':ok?'Your answers were saved anonymously.':'Saved on this device. (Response sheet not connected in this preview.)'; });
 $('#shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied');}catch(e){toast(location.href);}});
 // skip link for testers who don't want to approve
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#checkout').classList.remove('open');});
+/* ================= owner demo mode: ?demo (setup first) or ?demo=fast (straight to the app). Nothing is saved. ================= */
+(function(){
+  const q=new URLSearchParams(location.search); if(!q.has('demo')) return;
+  window.DEMO=true; session.consent=true; session.demo=true;
+  document.body.insertAdjacentHTML('beforeend','<div class="demo-badge">Owner demo · nothing is saved</div>');
+  if(q.get('demo')==='fast'){
+    S.goal='healthy'; S.favs=['Chicken & rice','Pasta','Curry','Eggs'];
+    session.onboarding={goal:S.goal,favs:S.favs,diet:S.diet,routine:{...S.routine},household:S.household,budget:S.budget};
+    buildPlan(); seedMemory(); renderApp(); go('app');
+  } else { renderOnboard(); go('onboard'); }
+})();
+
 </script>
 </body>
 </html>
