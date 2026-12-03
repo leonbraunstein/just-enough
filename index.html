@@ -330,6 +330,15 @@ input[type=range]{width:100%;accent-color:var(--g9)}
 .chip{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
 .chip:hover{border-color:var(--g5)}
 .quickmeals .lab{font-size:13px;color:var(--muted);margin-right:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .ch{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:2px}
+.cd{position:relative;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cd small{font-size:9px;font-weight:600;color:var(--muted);margin-top:2px}
+.cd:hover:not([disabled]){border-color:var(--g5)}
+.cd.on{background:var(--g9);border-color:var(--g9);color:#fff}.cd.on small{color:var(--g3)}
+.cd.today{box-shadow:inset 0 0 0 1px var(--g5)}
+.cd[disabled]{opacity:.35;cursor:not-allowed;background:transparent}
+.cd.closed[disabled]{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1212,14 +1221,36 @@ $('#quickMeals').addEventListener('click',e=>{const b=e.target.closest('[data-qm
 
 /* ================= checkout ================= */
 const STORES=[{n:'BILLA',a:'Josefstädter Straße',d:'Click & Collect counter'},{n:'BILLA',a:'Mariahilfer Straße',d:'Click & Collect counter'},{n:'BILLA PLUS',a:'Westbahnhof',d:'Click & Collect counter'}];
-const SLOTS=['Sat 5 Dec, 10–12','Sat 5 Dec, 14–16','Mon 7 Dec, 17–19'];
-let co={store:0,slot:0};
+/* pickup calendar: BILLA Click & Collect can be booked up to 10 days ahead, at least 3 h before pickup; stores closed on Sundays and public holidays */
+const HOLI={'12-08':null,'12-25':'Christmas Day','12-26':"St. Stephen's Day",'01-01':"New Year's Day",'01-06':'Epiphany'};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const md=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+md(d);
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+function lastHour(d){ if(md(d)==='12-24'||md(d)==='12-31') return 13; return d.getDay()===6?17:19; }
+function hoursFor(d){ const now=new Date(); let first=9; if(dkey(d)===dkey(now)) first=Math.max(9,Math.ceil((now.getHours()*60+now.getMinutes()+180)/60)); const a=[]; for(let h=first;h<=lastHour(d);h++) a.push(h); return a; }
+function dayState(d){ const diff=Math.round((sod(d)-sod(new Date()))/864e5); if(diff<0) return ['past','']; if(diff>10) return ['far','More than 10 days ahead']; if(d.getDay()===0) return ['closed','Closed on Sundays']; if(HOLI[md(d)]) return ['closed','Closed: '+HOLI[md(d)]]; if(!hoursFor(d).length) return ['full','Too late to order for today']; return ['ok',''];}
+function fmtDay(d){return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];}
+let co={store:0,date:null,hour:null};
+function ensureSlot(){ let d=co.date?new Date(co.date+'T12:00'):null; if(!d||dayState(d)[0]!=='ok'){ d=null; for(let i=0;i<=10;i++){const x=new Date(sod(new Date()).getTime()+i*864e5+12*36e5); if(dayState(x)[0]==='ok'){d=x;break;}} co.date=d?dkey(d):null; }
+  if(d){ const hs=hoursFor(d); if(!hs.includes(co.hour)) co.hour=hs.includes(18)?18:hs[hs.length-1]; } }
+function slotLabel(){ if(!co.date) return ''; const d=new Date(co.date+'T12:00'); return 'Ready by '+fmtDay(d)+', '+String(co.hour).padStart(2,'0')+':00'; }
+function calendarHtml(){
+  const today=sod(new Date()); const start=new Date(today); start.setDate(today.getDate()-((today.getDay()+6)%7)); // Monday of this week
+  let cells=''; for(let i=0;i<21;i++){ const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12); const [st,why]=dayState(d); const k=dkey(d);
+    cells+=`<button class="cd ${st} ${co.date===k?'on':''} ${dkey(d)===dkey(today)?'today':''}" ${st==='ok'?`data-date="${k}"`:'disabled'} title="${why}"><span>${d.getDate()}</span>${d.getDate()===1||i===0?`<small>${MON[d.getMonth()]}</small>`:''}</button>`; }
+  return `<div class="cal"><div class="ch">Mon</div><div class="ch">Tue</div><div class="ch">Wed</div><div class="ch">Thu</div><div class="ch">Fri</div><div class="ch">Sat</div><div class="ch">Sun</div>${cells}</div>`;
+}
 function renderCheckout(){
+  ensureSlot();
   const b=compute(); const fee=b.total>=89?0:1;
   $('#checkoutSheet').innerHTML=`<div class="row between"><div class="eyebrow">Approve basket</div><button class="link" data-co="close">Close</button></div>
     <h2 style="margin:8px 0 6px">Where should it be ready?</h2><p class="muted small" style="margin-bottom:14px">Store staff pack your order. You collect it at the counter. (Demo: no real order is placed.)</p>
     ${STORES.map((s,i)=>`<button class="optrow ${co.store===i?'on':''}" data-store="${i}"><span class="radio"></span><span><b>${s.n} · ${s.a}</b><br><span class="muted small">${s.d}</span></span><span></span></button>`).join('')}
-    <h3 style="margin:16px 0 8px">Pickup slot</h3><div class="opts">${SLOTS.map((s,i)=>`<button class="opt ${co.slot===i?'on':''}" data-slot="${i}">${s}</button>`).join('')}</div>
+    <h3 style="margin:16px 0 8px">Pickup day</h3>${calendarHtml()}
+    <h3 style="margin:16px 0 8px">Ready to collect by</h3>
+    ${co.date?`<div class="opts">${hoursFor(new Date(co.date+'T12:00')).map(h=>`<button class="opt ${co.hour===h?'on':''}" data-hour="${h}">${String(h).padStart(2,'0')}:00</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:8px"><b style="color:var(--ink)">${slotLabel()}</b>. Staff pack your order before that time and keep it at the counter until the store closes. Orders are possible up to 10 days ahead and at least 3 hours in advance; stores are closed on Sundays and public holidays.</p>`:'<p class="muted small">No pickup day available.</p>'}
     <div style="margin-top:16px"><div class="sumrow"><span>Groceries (${b.count} items)</span><span>${eur(b.total+b.savings)}</span></div>
       <div class="sumrow" style="color:var(--g7)"><span>Deals applied</span><span>−${eur(b.savings)}</span></div>
       <div class="sumrow"><span>BILLA Click &amp; Collect fee</span><span>${fee?eur(fee):'free'}</span></div>
@@ -1292,10 +1323,10 @@ $('#log').addEventListener('click',e=>{const b=e.target.closest('[data-undo]'); 
 $('#copyList').addEventListener('click',async()=>{const b=compute(); const txt=b.items.map(i=>`${i.qty}× ${i.name} (${i.size})`).join('\n'); try{await navigator.clipboard.writeText(txt);toast('Shopping list copied');}catch(e){toast('Copy not available here');} logEv('copy_list');});
 $('#billaOpen').addEventListener('click',()=>logEv('billa_open'));
 $('#approveBtn').addEventListener('click',()=>{renderCheckout();$('#checkout').classList.add('open');logEv('checkout_open');});
-$('#checkoutSheet').addEventListener('click',e=>{const t=e.target.closest('[data-store],[data-slot],[data-co]'); if(!t) return;
-  if(t.dataset.store) co.store=+t.dataset.store; if(t.dataset.slot) co.slot=+t.dataset.slot;
+$('#checkoutSheet').addEventListener('click',e=>{const t=e.target.closest('[data-store],[data-date],[data-hour],[data-co]'); if(!t) return;
+  if(t.dataset.store) co.store=+t.dataset.store; if(t.dataset.date){co.date=t.dataset.date; logEv('pick_date',{d:co.date});} if(t.dataset.hour){co.hour=+t.dataset.hour;}
   if(t.dataset.co==='close'){$('#checkout').classList.remove('open');return;}
-  if(t.dataset.co==='confirm'){session.approved=true;session.checkout={store:STORES[co.store].n+' '+STORES[co.store].a,slot:SLOTS[co.slot]};logEv('approved');$('#checkout').classList.remove('open');renderResult();go('result');return;}
+  if(t.dataset.co==='confirm'){session.approved=true;session.checkout={store:STORES[co.store].n+' '+STORES[co.store].a,slot:slotLabel(),date:co.date,readyBy:co.hour+':00'};logEv('approved');$('#checkout').classList.remove('open');renderResult();go('result');return;}
   renderCheckout();});
 $('#backToApp').addEventListener('click',()=>go('app'));
 $('#skipApprove').addEventListener('click',()=>{logEv('skip_approve');renderResult();go('result');});
